@@ -232,14 +232,14 @@ The scan covered a hand-picked list of 50 popular global sites and 30 major
 Turkish sites ([`examples/targets.txt`](examples/targets.txt)), from a single
 vantage point in Turkey. It is a snapshot, not a ranking.
 
-- **51 of 78 measurable sites (65%) negotiate hybrid PQ key exchange**, every
-  one of them with X25519MLKEM768. The mean score is 69.7 (grade C). Two
-  Turkish hosts timed out from this vantage point and are reported as
+- **51 of 79 measurable sites (65%) negotiate hybrid PQ key exchange**, every
+  one of them with X25519MLKEM768. The mean score is 69.0 (grade C). One
+  Turkish host timed out from this vantage point and is reported as
   unknown, without a score.
 - **The gap is regional.** Of the global sites, 40 of 50 use PQ key exchange.
-  Of the Turkish sites, 11 of 28 measurable ones do, and 17 are classical
+  Of the Turkish sites, 11 of 29 measurable ones do, and 18 are classical
   only. Six of the seven major Turkish banks in the list are classical-only;
-  three of those (and four other Turkish sites) do not offer TLS 1.3, which
+  three of those (and five other Turkish sites) do not offer TLS 1.3, which
   rules out PQ key exchange entirely until they upgrade.
 - **No site serves a post-quantum certificate.** Every leaf key is RSA or
   ECDSA, as expected while public CAs cannot issue ML-DSA.
@@ -248,6 +248,8 @@ vantage point in Turkey. It is a snapshot, not a ranking.
 - **Notable variations.** google.com additionally accepts pure ML-KEM-1024.
   oracle.com accepts all four PQ groups. bing.com, office.com and live.com
   choose secp521r1 over X25519 when offered both, and support no PQ group.
+  They (like cisco.com) reset the connection on PQ-only hellos instead of
+  sending a TLS alert.
 - 13 sites still accept TLS 1.0 or 1.1.
 
 ## Limitations
@@ -267,6 +269,12 @@ vantage point in Turkey. It is a snapshot, not a ranking.
   TLS 1.3 offer with TLS 1.2, the PQ-only handshakes are skipped and PQ
   support is recorded as "no". The reason is stated in the result, since the
   hybrid groups are defined only for TLS 1.3.
+- **Resets without an alert.** Many servers close the connection instead of
+  sending a TLS alert when no offered group is acceptable. qscan counts such a
+  close on a PQ-only handshake as "not supported" only if the default TLS 1.3
+  handshake, which carries an X25519MLKEM768 key share, succeeded on the same
+  path. Otherwise a middlebox dropping large ClientHellos cannot be ruled out,
+  and the answer is "unknown".
 - **The inventory is pattern-based.** There is no data-flow analysis.
   Algorithms selected at runtime (for example from configuration or through
   `crypto.Signer` interfaces) can be missed, and dead code can be reported.

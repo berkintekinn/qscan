@@ -1,7 +1,7 @@
 {
   "tool": "qscan",
-  "version": "v0.0.0-20261207222735-f6ebbf477c56+dirty",
-  "generated_at": "2026-12-07T22:35:10.5402352Z",
+  "version": "v0.0.0-20261207224947-0c9c94e6cb10",
+  "generated_at": "2026-12-07T22:50:45.956748Z",
   "model": {
     "weights": {
       "key_exchange": 60,
@@ -33,27 +33,27 @@
   },
   "summary": {
     "total": 80,
-    "reachable": 78,
-    "scored": 78,
-    "mean_score": 69.7,
+    "reachable": 79,
+    "scored": 79,
+    "mean_score": 69,
     "grade": "C",
     "grades": {
-      "?": 2,
+      "?": 1,
       "A": 42,
       "B": 9,
-      "F": 27
+      "F": 28
     },
     "pq_preferred": 51,
     "pq_supported_not_preferred": 0,
-    "classical_only": 27,
-    "pq_unknown": 2,
+    "classical_only": 28,
+    "pq_unknown": 1,
     "tls13_enabled": 71,
     "legacy_tls_enabled": 13,
     "pq_certificates": 0,
     "findings_by_severity": {
-      "high": 34,
-      "info": 53,
-      "low": 96
+      "high": 36,
+      "info": 52,
+      "low": 97
     },
     "findings": [
       {
@@ -63,7 +63,7 @@
         "evidence": "",
         "why": "Session keys come from classical (EC)DH only. An adversary who records this traffic now can decrypt it once a cryptographically relevant quantum computer exists (harvest now, decrypt later). NIST IR 8547 prioritises key establishment for exactly this reason.",
         "fix": "Enable the X25519MLKEM768 hybrid group (RFC 10024) on the TLS terminator: for example OpenSSL 3.5 or later, BoringSSL/AWS-LC, Go 1.24 or later, or the CDN/load-balancer PQ setting. Keep X25519 as fallback for older clients.",
-        "count": 27,
+        "count": 28,
         "targets": [
           "wikipedia.org",
           "amazon.com",
@@ -84,6 +84,7 @@
           "www.yapikredi.com.tr",
           "www.vakifbank.com.tr",
           "www.turkcell.com.tr",
+          "www.turktelekom.com.tr",
           "www.vodafone.com.tr",
           "www.trthaber.com",
           "www.metu.edu.tr",
@@ -101,12 +102,13 @@
         "evidence": "",
         "why": "Hybrid post-quantum groups are defined only for TLS 1.3 (RFC 10024), so this endpoint cannot adopt PQ key exchange without upgrading.",
         "fix": "Enable TLS 1.3 on the server or terminator, then enable X25519MLKEM768.",
-        "count": 7,
+        "count": 8,
         "targets": [
           "www.n11.com",
           "www.isbank.com.tr",
           "www.yapikredi.com.tr",
           "www.vakifbank.com.tr",
+          "www.turktelekom.com.tr",
           "www.vodafone.com.tr",
           "www.bilkent.edu.tr",
           "www.btk.gov.tr"
@@ -119,7 +121,7 @@
         "evidence": "",
         "why": "A quantum computer could forge this signature, but only at connection time; there is no harvest-now risk for authentication. Public CAs do not issue ML-DSA certificates yet. NIST IR 8547 deprecates RSA/ECDSA/EdDSA after 2030 and disallows them after 2035.",
         "fix": "Inventory where this certificate and key are used, shorten renewal cycles (crypto agility), and plan an ML-DSA migration once CAs and browsers support it.",
-        "count": 78,
+        "count": 79,
         "targets": [
           "google.com",
           "youtube.com",
@@ -184,6 +186,7 @@
           "www.vakifbank.com.tr",
           "www.halkbank.com.tr",
           "www.turkcell.com.tr",
+          "www.turktelekom.com.tr",
           "www.vodafone.com.tr",
           "www.thy.com",
           "www.hurriyet.com.tr",
@@ -310,9 +313,8 @@
         "evidence": "",
         "why": "No TLS handshake completed, so nothing about this endpoint is known.",
         "fix": "Check the hostname, port and network path, then rescan.",
-        "count": 2,
+        "count": 1,
         "targets": [
-          "www.turktelekom.com.tr",
           "www.tcmb.gov.tr"
         ]
       }
@@ -323,7 +325,7 @@
       "result": {
         "target": "google.com",
         "address": "google.com:443",
-        "scanned_at": "2026-12-07T22:34:15.5387082Z",
+        "scanned_at": "2026-12-07T22:49:50.9553392Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -556,7 +558,7 @@
       "result": {
         "target": "youtube.com",
         "address": "youtube.com:443",
-        "scanned_at": "2026-12-07T22:34:16.0392948Z",
+        "scanned_at": "2026-12-07T22:49:51.4557079Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -789,7 +791,7 @@
       "result": {
         "target": "facebook.com",
         "address": "facebook.com:443",
-        "scanned_at": "2026-12-07T22:34:16.5392986Z",
+        "scanned_at": "2026-12-07T22:49:51.9560131Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -1011,7 +1013,7 @@
       "result": {
         "target": "instagram.com",
         "address": "instagram.com:443",
-        "scanned_at": "2026-12-07T22:34:17.0392398Z",
+        "scanned_at": "2026-12-07T22:49:52.4554514Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -1233,7 +1235,7 @@
       "result": {
         "target": "wikipedia.org",
         "address": "wikipedia.org:443",
-        "scanned_at": "2026-12-07T22:34:17.5390629Z",
+        "scanned_at": "2026-12-07T22:49:52.9557819Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -1465,7 +1467,7 @@
       "result": {
         "target": "x.com",
         "address": "x.com:443",
-        "scanned_at": "2026-12-07T22:34:18.0391792Z",
+        "scanned_at": "2026-12-07T22:49:53.4563498Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -1677,7 +1679,7 @@
       "result": {
         "target": "reddit.com",
         "address": "reddit.com:443",
-        "scanned_at": "2026-12-07T22:34:18.5388457Z",
+        "scanned_at": "2026-12-07T22:49:53.9557059Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -1876,7 +1878,7 @@
       "result": {
         "target": "amazon.com",
         "address": "amazon.com:443",
-        "scanned_at": "2026-12-07T22:34:19.039365Z",
+        "scanned_at": "2026-12-07T22:49:54.4553774Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -2083,7 +2085,7 @@
       "result": {
         "target": "apple.com",
         "address": "apple.com:443",
-        "scanned_at": "2026-12-07T22:34:19.5395324Z",
+        "scanned_at": "2026-12-07T22:49:54.9558365Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -2298,7 +2300,7 @@
       "result": {
         "target": "microsoft.com",
         "address": "microsoft.com:443",
-        "scanned_at": "2026-12-07T22:34:20.039246Z",
+        "scanned_at": "2026-12-07T22:49:55.4558748Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -2528,7 +2530,7 @@
       "result": {
         "target": "linkedin.com",
         "address": "linkedin.com:443",
-        "scanned_at": "2026-12-07T22:34:20.5394455Z",
+        "scanned_at": "2026-12-07T22:49:55.9554578Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -2740,7 +2742,7 @@
       "result": {
         "target": "netflix.com",
         "address": "netflix.com:443",
-        "scanned_at": "2026-12-07T22:34:21.0389531Z",
+        "scanned_at": "2026-12-07T22:49:56.4559858Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -2950,7 +2952,7 @@
       "result": {
         "target": "github.com",
         "address": "github.com:443",
-        "scanned_at": "2026-12-07T22:34:21.5392151Z",
+        "scanned_at": "2026-12-07T22:49:56.9557233Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -3160,7 +3162,7 @@
       "result": {
         "target": "cloudflare.com",
         "address": "cloudflare.com:443",
-        "scanned_at": "2026-12-07T22:34:22.0388021Z",
+        "scanned_at": "2026-12-07T22:49:57.4560495Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -3389,7 +3391,7 @@
       "result": {
         "target": "yahoo.com",
         "address": "yahoo.com:443",
-        "scanned_at": "2026-12-07T22:34:22.5390802Z",
+        "scanned_at": "2026-12-07T22:49:57.9558057Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -3592,7 +3594,7 @@
       "result": {
         "target": "bing.com",
         "address": "bing.com:443",
-        "scanned_at": "2026-12-07T22:34:23.0392624Z",
+        "scanned_at": "2026-12-07T22:49:58.4554445Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -3802,7 +3804,7 @@
       "result": {
         "target": "whatsapp.com",
         "address": "whatsapp.com:443",
-        "scanned_at": "2026-12-07T22:34:23.5391288Z",
+        "scanned_at": "2026-12-07T22:49:58.9556267Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -4024,7 +4026,7 @@
       "result": {
         "target": "tiktok.com",
         "address": "tiktok.com:443",
-        "scanned_at": "2026-12-07T22:34:24.0394275Z",
+        "scanned_at": "2026-12-07T22:49:59.4555904Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -4237,7 +4239,7 @@
       "result": {
         "target": "zoom.us",
         "address": "zoom.us:443",
-        "scanned_at": "2026-12-07T22:34:24.5392312Z",
+        "scanned_at": "2026-12-07T22:49:59.9559793Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -4449,7 +4451,7 @@
       "result": {
         "target": "office.com",
         "address": "office.com:443",
-        "scanned_at": "2026-12-07T22:34:25.0390012Z",
+        "scanned_at": "2026-12-07T22:50:00.4554421Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -4659,7 +4661,7 @@
       "result": {
         "target": "live.com",
         "address": "live.com:443",
-        "scanned_at": "2026-12-07T22:34:25.5391528Z",
+        "scanned_at": "2026-12-07T22:50:00.9559803Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -4869,7 +4871,7 @@
       "result": {
         "target": "openai.com",
         "address": "openai.com:443",
-        "scanned_at": "2026-12-07T22:34:26.0387199Z",
+        "scanned_at": "2026-12-07T22:50:01.4565552Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -5084,7 +5086,7 @@
       "result": {
         "target": "anthropic.com",
         "address": "anthropic.com:443",
-        "scanned_at": "2026-12-07T22:34:26.5397786Z",
+        "scanned_at": "2026-12-07T22:50:01.9555766Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -5313,7 +5315,7 @@
       "result": {
         "target": "adobe.com",
         "address": "adobe.com:443",
-        "scanned_at": "2026-12-07T22:34:27.0392266Z",
+        "scanned_at": "2026-12-07T22:50:02.4558177Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -5514,7 +5516,7 @@
       "result": {
         "target": "paypal.com",
         "address": "paypal.com:443",
-        "scanned_at": "2026-12-07T22:34:27.53911Z",
+        "scanned_at": "2026-12-07T22:50:02.9556275Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -5713,7 +5715,7 @@
       "result": {
         "target": "ebay.com",
         "address": "ebay.com:443",
-        "scanned_at": "2026-12-07T22:34:28.0389219Z",
+        "scanned_at": "2026-12-07T22:50:03.4557113Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -5938,7 +5940,7 @@
       "result": {
         "target": "twitch.tv",
         "address": "twitch.tv:443",
-        "scanned_at": "2026-12-07T22:34:28.5388209Z",
+        "scanned_at": "2026-12-07T22:50:03.955914Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -6150,7 +6152,7 @@
       "result": {
         "target": "spotify.com",
         "address": "spotify.com:443",
-        "scanned_at": "2026-12-07T22:34:29.0388392Z",
+        "scanned_at": "2026-12-07T22:50:04.4558086Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -6349,7 +6351,7 @@
       "result": {
         "target": "stackoverflow.com",
         "address": "stackoverflow.com:443",
-        "scanned_at": "2026-12-07T22:34:29.5390006Z",
+        "scanned_at": "2026-12-07T22:50:04.9557202Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -6578,7 +6580,7 @@
       "result": {
         "target": "mozilla.org",
         "address": "mozilla.org:443",
-        "scanned_at": "2026-12-07T22:34:30.0392908Z",
+        "scanned_at": "2026-12-07T22:50:05.4555995Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -6790,7 +6792,7 @@
       "result": {
         "target": "dropbox.com",
         "address": "dropbox.com:443",
-        "scanned_at": "2026-12-07T22:34:30.5390074Z",
+        "scanned_at": "2026-12-07T22:50:05.9560729Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -7005,7 +7007,7 @@
       "result": {
         "target": "salesforce.com",
         "address": "salesforce.com:443",
-        "scanned_at": "2026-12-07T22:34:31.038891Z",
+        "scanned_at": "2026-12-07T22:50:06.4557205Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -7205,7 +7207,7 @@
       "result": {
         "target": "oracle.com",
         "address": "oracle.com:443",
-        "scanned_at": "2026-12-07T22:34:31.5389272Z",
+        "scanned_at": "2026-12-07T22:50:06.9555974Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -7429,7 +7431,7 @@
       "result": {
         "target": "ibm.com",
         "address": "ibm.com:443",
-        "scanned_at": "2026-12-07T22:34:32.0393382Z",
+        "scanned_at": "2026-12-07T22:50:07.4561494Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -7630,7 +7632,7 @@
       "result": {
         "target": "cisco.com",
         "address": "cisco.com:443",
-        "scanned_at": "2026-12-07T22:34:32.5392156Z",
+        "scanned_at": "2026-12-07T22:50:07.9558513Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -7834,7 +7836,7 @@
       "result": {
         "target": "nytimes.com",
         "address": "nytimes.com:443",
-        "scanned_at": "2026-12-07T22:34:33.0391709Z",
+        "scanned_at": "2026-12-07T22:50:08.4556649Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -8033,7 +8035,7 @@
       "result": {
         "target": "bbc.co.uk",
         "address": "bbc.co.uk:443",
-        "scanned_at": "2026-12-07T22:34:33.5391724Z",
+        "scanned_at": "2026-12-07T22:50:08.9556668Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -8245,7 +8247,7 @@
       "result": {
         "target": "cnn.com",
         "address": "cnn.com:443",
-        "scanned_at": "2026-12-07T22:34:34.0393879Z",
+        "scanned_at": "2026-12-07T22:50:09.4561661Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -8460,7 +8462,7 @@
       "result": {
         "target": "theguardian.com",
         "address": "theguardian.com:443",
-        "scanned_at": "2026-12-07T22:34:34.5394422Z",
+        "scanned_at": "2026-12-07T22:50:09.9555636Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -8672,7 +8674,7 @@
       "result": {
         "target": "booking.com",
         "address": "booking.com:443",
-        "scanned_at": "2026-12-07T22:34:35.0392366Z",
+        "scanned_at": "2026-12-07T22:50:10.4557702Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -8875,7 +8877,7 @@
       "result": {
         "target": "airbnb.com",
         "address": "airbnb.com:443",
-        "scanned_at": "2026-12-07T22:34:35.5393115Z",
+        "scanned_at": "2026-12-07T22:50:10.956437Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -9087,7 +9089,7 @@
       "result": {
         "target": "stripe.com",
         "address": "stripe.com:443",
-        "scanned_at": "2026-12-07T22:34:36.0392997Z",
+        "scanned_at": "2026-12-07T22:50:11.4556047Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -9297,7 +9299,7 @@
       "result": {
         "target": "shopify.com",
         "address": "shopify.com:443",
-        "scanned_at": "2026-12-07T22:34:36.5392273Z",
+        "scanned_at": "2026-12-07T22:50:11.9555874Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -9512,7 +9514,7 @@
       "result": {
         "target": "wordpress.org",
         "address": "wordpress.org:443",
-        "scanned_at": "2026-12-07T22:34:37.0389334Z",
+        "scanned_at": "2026-12-07T22:50:12.4555832Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -9741,7 +9743,7 @@
       "result": {
         "target": "cloud.google.com",
         "address": "cloud.google.com:443",
-        "scanned_at": "2026-12-07T22:34:37.5389772Z",
+        "scanned_at": "2026-12-07T22:50:12.9557761Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -9974,7 +9976,7 @@
       "result": {
         "target": "aws.amazon.com",
         "address": "aws.amazon.com:443",
-        "scanned_at": "2026-12-07T22:34:38.0392289Z",
+        "scanned_at": "2026-12-07T22:50:13.455562Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -10190,7 +10192,7 @@
       "result": {
         "target": "example.com",
         "address": "example.com:443",
-        "scanned_at": "2026-12-07T22:34:38.538965Z",
+        "scanned_at": "2026-12-07T22:50:13.955673Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -10433,7 +10435,7 @@
       "result": {
         "target": "letsencrypt.org",
         "address": "letsencrypt.org:443",
-        "scanned_at": "2026-12-07T22:34:39.0392952Z",
+        "scanned_at": "2026-12-07T22:50:14.4555774Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -10662,7 +10664,7 @@
       "result": {
         "target": "nist.gov",
         "address": "nist.gov:443",
-        "scanned_at": "2026-12-07T22:34:39.5392647Z",
+        "scanned_at": "2026-12-07T22:50:14.9555619Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -10892,7 +10894,7 @@
       "result": {
         "target": "whitehouse.gov",
         "address": "whitehouse.gov:443",
-        "scanned_at": "2026-12-07T22:34:40.0391953Z",
+        "scanned_at": "2026-12-07T22:50:15.4567839Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -11121,7 +11123,7 @@
       "result": {
         "target": "www.turkiye.gov.tr",
         "address": "www.turkiye.gov.tr:443",
-        "scanned_at": "2026-12-07T22:34:40.5389716Z",
+        "scanned_at": "2026-12-07T22:50:15.95587Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -11328,7 +11330,7 @@
       "result": {
         "target": "www.hepsiburada.com",
         "address": "www.hepsiburada.com:443",
-        "scanned_at": "2026-12-07T22:34:41.0388196Z",
+        "scanned_at": "2026-12-07T22:50:16.4556546Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -11527,7 +11529,7 @@
       "result": {
         "target": "www.trendyol.com",
         "address": "www.trendyol.com:443",
-        "scanned_at": "2026-12-07T22:34:41.5388226Z",
+        "scanned_at": "2026-12-07T22:50:16.9558741Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -11747,7 +11749,7 @@
       "result": {
         "target": "www.sahibinden.com",
         "address": "www.sahibinden.com:443",
-        "scanned_at": "2026-12-07T22:34:42.0390679Z",
+        "scanned_at": "2026-12-07T22:50:17.4558332Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -11959,7 +11961,7 @@
       "result": {
         "target": "www.n11.com",
         "address": "www.n11.com:443",
-        "scanned_at": "2026-12-07T22:34:42.5393262Z",
+        "scanned_at": "2026-12-07T22:50:17.9560939Z",
         "reachable": true,
         "tls_version": "TLS 1.2",
         "cipher_suite": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
@@ -12137,7 +12139,7 @@
       "result": {
         "target": "www.ziraatbank.com.tr",
         "address": "www.ziraatbank.com.tr:443",
-        "scanned_at": "2026-12-07T22:34:43.0392111Z",
+        "scanned_at": "2026-12-07T22:50:18.4558846Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -12344,7 +12346,7 @@
       "result": {
         "target": "www.garantibbva.com.tr",
         "address": "www.garantibbva.com.tr:443",
-        "scanned_at": "2026-12-07T22:34:43.5391843Z",
+        "scanned_at": "2026-12-07T22:50:18.9556344Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -12551,7 +12553,7 @@
       "result": {
         "target": "www.isbank.com.tr",
         "address": "www.isbank.com.tr:443",
-        "scanned_at": "2026-12-07T22:34:44.0389537Z",
+        "scanned_at": "2026-12-07T22:50:19.4556278Z",
         "reachable": true,
         "tls_version": "TLS 1.2",
         "cipher_suite": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
@@ -12716,7 +12718,7 @@
       "result": {
         "target": "www.akbank.com",
         "address": "www.akbank.com:443",
-        "scanned_at": "2026-12-07T22:34:44.5391111Z",
+        "scanned_at": "2026-12-07T22:50:19.9564376Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -12923,7 +12925,7 @@
       "result": {
         "target": "www.yapikredi.com.tr",
         "address": "www.yapikredi.com.tr:443",
-        "scanned_at": "2026-12-07T22:34:45.0395924Z",
+        "scanned_at": "2026-12-07T22:50:20.4556383Z",
         "reachable": true,
         "tls_version": "TLS 1.2",
         "cipher_suite": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
@@ -13004,7 +13006,7 @@
             ],
             "outcome": "yes",
             "version": "TLS 1.2",
-            "cipher_suite": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+            "cipher_suite": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
             "group": "secp256r1",
             "group_class": "classical"
           },
@@ -13088,7 +13090,7 @@
       "result": {
         "target": "www.vakifbank.com.tr",
         "address": "www.vakifbank.com.tr:443",
-        "scanned_at": "2026-12-07T22:34:45.5393841Z",
+        "scanned_at": "2026-12-07T22:50:20.9556197Z",
         "reachable": true,
         "tls_version": "TLS 1.2",
         "cipher_suite": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
@@ -13253,7 +13255,7 @@
       "result": {
         "target": "www.halkbank.com.tr",
         "address": "www.halkbank.com.tr:443",
-        "scanned_at": "2026-12-07T22:34:46.0392585Z",
+        "scanned_at": "2026-12-07T22:50:21.4557088Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -13392,9 +13394,7 @@
             ],
             "outcome": "yes",
             "version": "TLS 1.2",
-            "cipher_suite": "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
-            "group": "secp256r1",
-            "group_class": "classical"
+            "cipher_suite": "TLS_RSA_WITH_AES_256_CBC_SHA"
           },
           {
             "name": "tls1.1-only",
@@ -13465,7 +13465,7 @@
       "result": {
         "target": "www.turkcell.com.tr",
         "address": "www.turkcell.com.tr:443",
-        "scanned_at": "2026-12-07T22:34:46.539362Z",
+        "scanned_at": "2026-12-07T22:50:21.9555506Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -13672,20 +13672,51 @@
       "result": {
         "target": "www.turktelekom.com.tr",
         "address": "www.turktelekom.com.tr:443",
-        "scanned_at": "2026-12-07T22:34:47.0391711Z",
-        "reachable": false,
-        "error": "context deadline exceeded",
-        "pq_supported": "unknown",
-        "pq_preferred": "unknown",
+        "scanned_at": "2026-12-07T22:50:22.4554847Z",
+        "reachable": true,
+        "tls_version": "TLS 1.2",
+        "cipher_suite": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+        "group": "secp256r1",
+        "group_class": "classical",
+        "pq_supported": "no",
+        "pq_preferred": "no",
         "pq_groups_supported": [],
         "classical_accepted": "unknown",
         "versions": {
-          "TLS 1.0": "unknown",
-          "TLS 1.1": "unknown",
-          "TLS 1.2": "unknown",
-          "TLS 1.3": "unknown"
+          "TLS 1.0": "no",
+          "TLS 1.1": "no",
+          "TLS 1.2": "yes",
+          "TLS 1.3": "no"
         },
-        "chain_verified": "unknown",
+        "chain": [
+          {
+            "subject": "CN=*.turktelekom.com.tr,O=TÜRK TELEKOMÜNİKASYON A.Ş,L=Altındağ,ST=Ankara,C=TR",
+            "issuer": "CN=GeoTrust TLS RSA CA G1,OU=www.digicert.com,O=DigiCert Inc,C=US",
+            "signature_algorithm": "SHA256-RSA",
+            "signature_class": "classical",
+            "public_key": {
+              "algorithm": "RSA",
+              "bits": 2048,
+              "class": "classical"
+            },
+            "not_before": "2026-02-19T00:00:00Z",
+            "not_after": "2027-03-16T23:59:59Z"
+          },
+          {
+            "subject": "CN=GeoTrust TLS RSA CA G1,OU=www.digicert.com,O=DigiCert Inc,C=US",
+            "issuer": "CN=DigiCert Global Root G2,OU=www.digicert.com,O=DigiCert Inc,C=US",
+            "signature_algorithm": "SHA256-RSA",
+            "signature_class": "classical",
+            "public_key": {
+              "algorithm": "RSA",
+              "bits": 2048,
+              "class": "classical"
+            },
+            "not_before": "2017-11-02T12:23:37Z",
+            "not_after": "2027-11-02T12:23:37Z"
+          }
+        ],
+        "chain_verified": "yes",
         "handshakes": [
           {
             "name": "default",
@@ -13694,42 +13725,94 @@
               "groups: Go default (hybrid PQ + classical)",
               "versions: TLS 1.2 - TLS 1.3"
             ],
+            "outcome": "yes",
+            "version": "TLS 1.2",
+            "cipher_suite": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+            "group": "secp256r1",
+            "group_class": "classical"
+          },
+          {
+            "name": "classical-only",
+            "question": "Does the server still accept purely classical (quantum-vulnerable) key exchange?",
+            "offered": [
+              "groups: X25519, secp256r1, secp384r1, secp521r1",
+              "versions: TLS 1.2 - TLS 1.3"
+            ],
             "outcome": "unknown",
             "error": "context deadline exceeded"
+          },
+          {
+            "name": "tls1.1-only",
+            "question": "Is TLS 1.1 enabled?",
+            "offered": [
+              "groups: Go default (hybrid PQ + classical)",
+              "version: TLS 1.1"
+            ],
+            "outcome": "no",
+            "error": "read 212.175.73.3:443: wsarecv: An existing connection was forcibly closed by the remote host."
+          },
+          {
+            "name": "tls1.0-only",
+            "question": "Is TLS 1.0 enabled?",
+            "offered": [
+              "groups: Go default (hybrid PQ + classical)",
+              "version: TLS 1.0"
+            ],
+            "outcome": "no",
+            "error": "read 212.175.73.3:443: wsarecv: An existing connection was forcibly closed by the remote host."
           }
+        ],
+        "notes": [
+          "PQ-only handshakes skipped: the server negotiated TLS 1.2 although TLS 1.3 was offered, and PQ groups exist only in TLS 1.3 (RFC 10024)."
         ]
       },
       "assessment": {
-        "score": null,
-        "grade": "?",
+        "score": 19,
+        "grade": "F",
         "components": [
           {
             "name": "key_exchange",
-            "state": "unknown",
-            "points": null,
+            "state": "classical_only",
+            "points": 0,
             "weight": 60
           },
           {
             "name": "protocol",
-            "state": "unknown",
-            "points": null,
+            "state": "tls12_max",
+            "points": 10,
             "weight": 15
           },
           {
             "name": "certificate",
-            "state": "unknown",
-            "points": null,
+            "state": "classical_strong",
+            "points": 70,
             "weight": 25
           }
         ],
         "findings": [
           {
-            "id": "QS-SCAN-001",
-            "severity": "info",
-            "title": "Target could not be measured",
-            "evidence": "context deadline exceeded",
-            "why": "No TLS handshake completed, so nothing about this endpoint is known.",
-            "fix": "Check the hostname, port and network path, then rescan."
+            "id": "QS-KEX-001",
+            "severity": "high",
+            "title": "No post-quantum key exchange",
+            "evidence": "negotiated secp256r1 over TLS 1.2; without TLS 1.3 no PQ group can be negotiated",
+            "why": "Session keys come from classical (EC)DH only. An adversary who records this traffic now can decrypt it once a cryptographically relevant quantum computer exists (harvest now, decrypt later). NIST IR 8547 prioritises key establishment for exactly this reason.",
+            "fix": "Enable the X25519MLKEM768 hybrid group (RFC 10024) on the TLS terminator: for example OpenSSL 3.5 or later, BoringSSL/AWS-LC, Go 1.24 or later, or the CDN/load-balancer PQ setting. Keep X25519 as fallback for older clients."
+          },
+          {
+            "id": "QS-PROTO-001",
+            "severity": "high",
+            "title": "TLS 1.3 not supported",
+            "evidence": "highest version: TLS 1.2",
+            "why": "Hybrid post-quantum groups are defined only for TLS 1.3 (RFC 10024), so this endpoint cannot adopt PQ key exchange without upgrading.",
+            "fix": "Enable TLS 1.3 on the server or terminator, then enable X25519MLKEM768."
+          },
+          {
+            "id": "QS-CERT-001",
+            "severity": "low",
+            "title": "Quantum-vulnerable certificate (expected today)",
+            "evidence": "leaf key RSA-2048, signature SHA256-RSA",
+            "why": "A quantum computer could forge this signature, but only at connection time; there is no harvest-now risk for authentication. Public CAs do not issue ML-DSA certificates yet. NIST IR 8547 deprecates RSA/ECDSA/EdDSA after 2030 and disallows them after 2035.",
+            "fix": "Inventory where this certificate and key are used, shorten renewal cycles (crypto agility), and plan an ML-DSA migration once CAs and browsers support it."
           }
         ]
       }
@@ -13738,7 +13821,7 @@
       "result": {
         "target": "www.vodafone.com.tr",
         "address": "www.vodafone.com.tr:443",
-        "scanned_at": "2026-12-07T22:34:47.777569Z",
+        "scanned_at": "2026-12-07T22:50:23.1918097Z",
         "reachable": true,
         "tls_version": "TLS 1.2",
         "cipher_suite": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
@@ -13916,7 +13999,7 @@
       "result": {
         "target": "www.thy.com",
         "address": "www.thy.com:443",
-        "scanned_at": "2026-12-07T22:34:48.0390227Z",
+        "scanned_at": "2026-12-07T22:50:23.4555972Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -14136,7 +14219,7 @@
       "result": {
         "target": "www.hurriyet.com.tr",
         "address": "www.hurriyet.com.tr:443",
-        "scanned_at": "2026-12-07T22:34:48.5388154Z",
+        "scanned_at": "2026-12-07T22:50:23.9559823Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -14348,7 +14431,7 @@
       "result": {
         "target": "www.sozcu.com.tr",
         "address": "www.sozcu.com.tr:443",
-        "scanned_at": "2026-12-07T22:34:49.0387978Z",
+        "scanned_at": "2026-12-07T22:50:24.4559768Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -14577,7 +14660,7 @@
       "result": {
         "target": "www.milliyet.com.tr",
         "address": "www.milliyet.com.tr:443",
-        "scanned_at": "2026-12-07T22:34:49.5394196Z",
+        "scanned_at": "2026-12-07T22:50:24.9558337Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -14789,7 +14872,7 @@
       "result": {
         "target": "www.ntv.com.tr",
         "address": "www.ntv.com.tr:443",
-        "scanned_at": "2026-12-07T22:34:50.0389534Z",
+        "scanned_at": "2026-12-07T22:50:25.4558265Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -15004,7 +15087,7 @@
       "result": {
         "target": "www.trthaber.com",
         "address": "www.trthaber.com:443",
-        "scanned_at": "2026-12-07T22:34:50.5388921Z",
+        "scanned_at": "2026-12-07T22:50:25.9557706Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -15211,7 +15294,7 @@
       "result": {
         "target": "www.metu.edu.tr",
         "address": "www.metu.edu.tr:443",
-        "scanned_at": "2026-12-07T22:34:51.0390159Z",
+        "scanned_at": "2026-12-07T22:50:26.4558279Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -15432,7 +15515,7 @@
       "result": {
         "target": "www.itu.edu.tr",
         "address": "www.itu.edu.tr:443",
-        "scanned_at": "2026-12-07T22:34:51.5392496Z",
+        "scanned_at": "2026-12-07T22:50:26.9558563Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -15626,7 +15709,7 @@
       "result": {
         "target": "www.boun.edu.tr",
         "address": "www.boun.edu.tr:443",
-        "scanned_at": "2026-12-07T22:34:52.0389969Z",
+        "scanned_at": "2026-12-07T22:50:27.4564659Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_256_GCM_SHA384",
@@ -15833,7 +15916,7 @@
       "result": {
         "target": "www.bilkent.edu.tr",
         "address": "www.bilkent.edu.tr:443",
-        "scanned_at": "2026-12-07T22:34:52.5391816Z",
+        "scanned_at": "2026-12-07T22:50:27.9558343Z",
         "reachable": true,
         "tls_version": "TLS 1.2",
         "cipher_suite": "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
@@ -16021,7 +16104,7 @@
       "result": {
         "target": "www.yemeksepeti.com",
         "address": "www.yemeksepeti.com:443",
-        "scanned_at": "2026-12-07T22:34:53.0388122Z",
+        "scanned_at": "2026-12-07T22:50:28.4554698Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -16247,7 +16330,7 @@
       "result": {
         "target": "www.getir.com",
         "address": "www.getir.com:443",
-        "scanned_at": "2026-12-07T22:34:53.5391889Z",
+        "scanned_at": "2026-12-07T22:50:28.9558328Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -16454,7 +16537,7 @@
       "result": {
         "target": "www.migros.com.tr",
         "address": "www.migros.com.tr:443",
-        "scanned_at": "2026-12-07T22:34:54.0391328Z",
+        "scanned_at": "2026-12-07T22:50:29.4556552Z",
         "reachable": true,
         "tls_version": "TLS 1.3",
         "cipher_suite": "TLS_AES_128_GCM_SHA256",
@@ -16666,7 +16749,7 @@
       "result": {
         "target": "www.tcmb.gov.tr",
         "address": "www.tcmb.gov.tr:443",
-        "scanned_at": "2026-12-07T22:34:54.5392557Z",
+        "scanned_at": "2026-12-07T22:50:29.9557297Z",
         "reachable": false,
         "error": "context deadline exceeded",
         "pq_supported": "unknown",
@@ -16732,7 +16815,7 @@
       "result": {
         "target": "www.btk.gov.tr",
         "address": "www.btk.gov.tr:443",
-        "scanned_at": "2026-12-07T22:34:55.0391595Z",
+        "scanned_at": "2026-12-07T22:50:30.4554458Z",
         "reachable": true,
         "tls_version": "TLS 1.2",
         "cipher_suite": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
@@ -16901,21 +16984,21 @@
     }
   ],
   "diff": {
-    "baseline_generated_at": "2026-12-07T22:32:22.2180002Z",
-    "old_mean_score": 69,
-    "new_mean_score": 69.7,
+    "baseline_generated_at": "2026-12-07T22:35:10.5402352Z",
+    "old_mean_score": 69.7,
+    "new_mean_score": 69,
     "old_pq_preferred": 51,
     "new_pq_preferred": 51,
     "changes": [
       {
         "target": "www.turktelekom.com.tr",
         "kind": "changed",
-        "old_score": 19,
-        "new_score": null,
-        "old_grade": "F",
-        "new_grade": "?",
-        "old_key_exchange": "secp256r1",
-        "new_key_exchange": ""
+        "old_score": null,
+        "new_score": 19,
+        "old_grade": "?",
+        "new_grade": "F",
+        "old_key_exchange": "",
+        "new_key_exchange": "secp256r1"
       }
     ]
   }
