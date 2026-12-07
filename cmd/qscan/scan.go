@@ -91,7 +91,7 @@ func cmdScan(ctx context.Context, args []string, stdout, stderr io.Writer) error
 		rep.Diff = report.Compare(base, rep)
 	}
 
-	if err := os.MkdirAll(*outDir, 0o755); err != nil {
+	if err := os.MkdirAll(*outDir, 0o750); err != nil {
 		return err
 	}
 	for _, f := range want {

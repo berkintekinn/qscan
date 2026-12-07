@@ -1,0 +1,117 @@
+name: qscan quantum-readiness scan
+description: Score TLS endpoints for post-quantum readiness and inventory quantum-vulnerable crypto (CycloneDX CBOM).
+author: berkintekinn
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  targets:
+    description: Whitespace-separated TLS targets (host or host:port). Only scan systems you are authorized to test.
+    required: false
+    default: ""
+  targets-file:
+    description: Path to a target list (.txt or .csv).
+    required: false
+    default: ""
+  repo-path:
+    description: Directory to inventory for quantum-vulnerable cryptography.
+    required: false
+    default: ""
+  fail-under:
+    description: Fail the step if the mean TLS score is below this value (0-100).
+    required: false
+    default: ""
+  fail-on-classical:
+    description: Fail the step if the repository contains quantum-vulnerable assets outside tests and dependencies.
+    required: false
+    default: "false"
+  weights:
+    description: Optional YAML scoring model.
+    required: false
+    default: ""
+  baseline:
+    description: Optional previous report.json to compare against.
+    required: false
+    default: ""
+  output-dir:
+    description: Where reports are written.
+    required: false
+    default: qscan-report
+  upload-artifact:
+    description: Upload the output directory as a workflow artifact.
+    required: false
+    default: "true"
+
+outputs:
+  mean-score:
+    description: Mean TLS readiness score (empty if no TLS scan ran or nothing could be scored).
+    value: ${{ steps.tls.outputs.mean-score }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v6
+      with:
+        go-version-file: ${{ github.action_path }}/go.mod
+        cache-dependency-path: ${{ github.action_path }}/go.sum
+
+    - name: Build qscan
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: go build -o "$RUNNER_TEMP/qscan" ./cmd/qscan
+
+    # Inputs are passed through env, never interpolated into the script, to prevent injection.
+    - name: TLS scan
+      id: tls
+      if: inputs.targets != '' || inputs.targets-file != ''
+      shell: bash
+      env:
+        TARGETS: ${{ inputs.targets }}
+        TARGETS_FILE: ${{ inputs.targets-file }}
+        FAIL_UNDER: ${{ inputs.fail-under }}
+        WEIGHTS: ${{ inputs.weights }}
+        BASELINE: ${{ inputs.baseline }}
+        OUT: ${{ inputs.output-dir }}
+      run: |
+        args=(scan -q -o "$OUT")
+        [ -n "$TARGETS_FILE" ] && args+=(-i "$TARGETS_FILE")
+        [ -n "$FAIL_UNDER" ] && args+=(-fail-under "$FAIL_UNDER")
+        [ -n "$WEIGHTS" ] && args+=(-weights "$WEIGHTS")
+        [ -n "$BASELINE" ] && args+=(-baseline "$BASELINE")
+        read -r -a extra <<< "$TARGETS"
+        set +e
+        "$RUNNER_TEMP/qscan" "${args[@]}" "${extra[@]}" > "$RUNNER_TEMP/tls.txt"
+        code=$?
+        set -e
+        { echo "## qscan TLS quantum readiness"; echo '```'; cat "$RUNNER_TEMP/tls.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        if [ -f "$OUT/report.json" ]; then
+          python3 -c 'import json,sys; s=json.load(open(sys.argv[1]))["summary"]["mean_score"]; print("mean-score=" + ("" if s is None else str(s)))' "$OUT/report.json" >> "$GITHUB_OUTPUT"
+        fi
+        exit $code
+
+    - name: Crypto inventory
+      if: inputs.repo-path != ''
+      shell: bash
+      env:
+        REPO_PATH: ${{ inputs.repo-path }}
+        FAIL_ON: ${{ inputs.fail-on-classical }}
+        OUT: ${{ inputs.output-dir }}
+      run: |
+        mkdir -p "$OUT"
+        "$RUNNER_TEMP/qscan" repo -format cbom -o "$OUT/cbom.json" "$REPO_PATH"
+        args=(repo -o "$OUT/inventory.txt")
+        [ "$FAIL_ON" = "true" ] && args+=(-fail-on-classical)
+        set +e
+        "$RUNNER_TEMP/qscan" "${args[@]}" "$REPO_PATH"
+        code=$?
+        set -e
+        { echo "## qscan crypto inventory"; echo '```'; head -n 60 "$OUT/inventory.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        exit $code
+
+    - name: Upload reports
+      if: always() && inputs.upload-artifact == 'true'
+      uses: actions/upload-artifact@v6
+      with:
+        name: qscan-report
+        path: ${{ inputs.output-dir }}

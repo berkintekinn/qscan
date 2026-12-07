@@ -187,7 +187,7 @@ func sshString(b []byte) ([]byte, []byte) {
 		return nil, nil
 	}
 	n := binary.BigEndian.Uint32(b)
-	if uint64(len(b)-4) < uint64(n) {
+	if int64(n) > int64(len(b)-4) {
 		return nil, nil
 	}
 	return b[4 : 4+n], b[4+n:]

@@ -72,10 +72,10 @@ func verdict(s Summary) string {
 	if s.Reachable == 0 {
 		return "No target could be measured."
 	}
-	switch {
-	case s.PQPreferred == s.Reachable:
+	switch s.PQPreferred {
+	case s.Reachable:
 		return fmt.Sprintf("All %d reachable targets already protect traffic against future quantum decryption.", s.Reachable)
-	case s.PQPreferred == 0:
+	case 0:
 		return fmt.Sprintf("None of the %d reachable targets protect traffic against future quantum decryption.", s.Reachable)
 	}
 	return fmt.Sprintf("%d of %d reachable targets protect traffic against future quantum decryption.", s.PQPreferred, s.Reachable)

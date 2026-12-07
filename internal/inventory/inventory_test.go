@@ -272,3 +272,24 @@ func cyclonedxSchemaDir(t *testing.T) string {
 	}
 	return filepath.Join(strings.TrimSpace(string(out)), "schema")
 }
+
+func TestScanDoesNotFollowSymlinksOutsideRoot(t *testing.T) {
+	outside := t.TempDir()
+	if err := os.WriteFile(filepath.Join(outside, "secret.go"), []byte("package x\nvar _ = rsa.GenerateKey\nfunc f() { rsa.GenerateKey(nil, 1) }\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	if err := os.Symlink(outside, filepath.Join(root, "link")); err != nil {
+		t.Skipf("symlinks not available: %v", err)
+	}
+	if err := os.Symlink(filepath.Join(outside, "secret.go"), filepath.Join(root, "file.go")); err != nil {
+		t.Skipf("symlinks not available: %v", err)
+	}
+	res, err := Scan(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Occurrences) != 0 {
+		t.Errorf("scanner followed a symlink out of the root: %+v", res.Occurrences)
+	}
+}

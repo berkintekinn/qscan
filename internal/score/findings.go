@@ -84,11 +84,11 @@ func findings(r *tlsprobe.Result) []Finding {
 	}
 
 	if leaf := r.Leaf(); leaf != nil {
-		switch {
-		case leaf.PublicKey.Class == pqc.PostQuantum:
+		switch leaf.PublicKey.Class {
+		case pqc.PostQuantum:
 			add(Finding{"QS-CERT-000", Info, "Post-quantum certificate", "leaf key " + leaf.PublicKey.String(),
 				"Server authentication resists quantum forgery.", "No action."})
-		case leaf.PublicKey.Class == pqc.Classical:
+		case pqc.Classical:
 			add(Finding{"QS-CERT-001", Low, "Quantum-vulnerable certificate (expected today)",
 				fmt.Sprintf("leaf key %s, signature %s", leaf.PublicKey, leaf.SignatureAlgorithm),
 				"A quantum computer could forge this signature, but only at connection time; there is no harvest-now risk for authentication. Public CAs do not issue ML-DSA certificates yet. NIST IR 8547 deprecates RSA/ECDSA/EdDSA after 2030 and disallows them after 2035.",

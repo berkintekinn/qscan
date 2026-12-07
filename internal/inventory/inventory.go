@@ -78,15 +78,23 @@ var langByExt = map[string]string{
 const maxFileSize = 2 << 20 // 2 MiB: larger files are almost always generated or binary
 
 // Scan walks root. Vendored and generated directories (node_modules, vendor, ...) are skipped.
+// All access goes through os.Root, so a malicious repository cannot use symlinks
+// to make the scanner read files outside root.
 func Scan(root string) (*Result, error) {
-	res := &Result{Root: root, Occurrences: []Occurrence{}}
-	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+	res := &Result{Root: filepath.ToSlash(root), Occurrences: []Occurrence{}}
+	r, err := os.OpenRoot(root)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = r.Close() }()
+	fsys := r.FS()
+	err = fs.WalkDir(fsys, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 		if d.IsDir() {
-			if path != root && skipDirs[d.Name()] {
-				return filepath.SkipDir
+			if path != "." && skipDirs[d.Name()] {
+				return fs.SkipDir
 			}
 			return nil
 		}
@@ -97,14 +105,12 @@ func Scan(root string) (*Result, error) {
 		if err != nil || info.Size() > maxFileSize || info.Size() == 0 {
 			return nil
 		}
-		rel, _ := filepath.Rel(root, path)
-		rel = filepath.ToSlash(rel)
-		data, err := os.ReadFile(path)
+		data, err := fs.ReadFile(fsys, path)
 		if err != nil {
 			return err
 		}
 		res.FilesScanned++
-		res.Occurrences = append(res.Occurrences, scanFile(rel, data)...)
+		res.Occurrences = append(res.Occurrences, scanFile(path, data)...)
 		return nil
 	})
 	if err != nil {
