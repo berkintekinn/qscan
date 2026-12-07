@@ -160,8 +160,12 @@ func Probe(ctx context.Context, target string, opts Options) *Result {
 	p := prober{host: host, addr: addr, opts: opts}
 
 	// 1. Browser-like default: Go's default groups offer hybrid PQ and classical key shares.
-	def, state := p.run(ctx, "default", "Which key exchange does the server choose when the client offers both post-quantum and classical groups?",
-		&tls.Config{MinVersion: tls.VersionTLS12})
+	defQ := "Which key exchange does the server choose when the client offers both post-quantum and classical groups?"
+	def, state := p.run(ctx, "default", defQ, &tls.Config{MinVersion: tls.VersionTLS12})
+	if def.Outcome == Unknown && ctx.Err() == nil {
+		// One retry absorbs transient network loss before declaring the target unmeasurable.
+		def, state = p.run(ctx, "default", defQ, &tls.Config{MinVersion: tls.VersionTLS12})
+	}
 	r.Handshakes = append(r.Handshakes, def)
 	if def.Outcome == Unknown && state == nil {
 		// Could not reach the server at all; further handshakes would only repeat the failure.
