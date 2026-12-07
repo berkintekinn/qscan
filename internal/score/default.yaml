@@ -1,0 +1,42 @@
+# qscan scoring model. Copy this file, edit it, and pass it with --weights.
+#
+# Threat model in one paragraph: an adversary can record TLS traffic today and
+# decrypt it once a cryptographically relevant quantum computer (CRQC) exists
+# ("harvest now, decrypt later", HNDL). Only the key exchange protects
+# recorded traffic, so it dominates the score. Certificate signatures are only
+# checked during the handshake: forging one requires a CRQC at connection time,
+# which makes it less urgent. NIST IR 8547 (final, Oct 2026, Sec. 4.1.2) gives
+# the same priority. Hybrid groups (RFC 10024) exist only in TLS 1.3, so the
+# protocol version gates the key exchange.
+
+# Relative weight of each component. They need not sum to 1; scores are
+# normalised over the components that could be measured.
+weights:
+  key_exchange: 60
+  certificate: 25
+  protocol: 15
+
+# Points (0-100) per component state.
+key_exchange:
+  pq_preferred: 100          # default (browser-like) handshake negotiated a hybrid/PQ group
+  pq_supported_not_preferred: 40  # PQ works when it is the only option, but browsers offering both get classical
+  classical_only: 0          # recorded traffic is exposed to HNDL
+
+protocol:
+  tls13_no_legacy: 100       # TLS 1.3 on, TLS 1.0/1.1 off
+  tls13_with_legacy: 60      # TLS 1.3 on, but TLS 1.0/1.1 still accepted
+  tls12_max: 10              # no TLS 1.3, so no hybrid key exchange is possible
+  older: 0
+
+certificate:
+  post_quantum: 100          # ML-DSA / SLH-DSA leaf
+  classical_strong: 70       # RSA >= 2048, ECDSA, Ed25519 with SHA-2: the best public CAs issue today,
+                             # so this is not penalised as if it were negligence
+  classical_weak: 0          # RSA < 2048 or an MD5/SHA-1 signature anywhere in the chain
+
+# Minimum total score for each grade.
+grades:
+  A: 90
+  B: 75
+  C: 55
+  D: 35

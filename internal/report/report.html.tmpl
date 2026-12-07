@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum-Readiness Report · {{.Summary.Total}} targets · {{date .GeneratedAt}}</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1c1d1f;--muted:#5d6066;--line:#e3e3df;--accent:#2b4acb;
+--a:#1e7d4f;--b:#5a9a2f;--c:#b88a00;--d:#c8611a;--f:#b3261e;--u:#7a7d84;
+--high:#b3261e;--medium:#c8611a;--low:#8a7a00;--info:#4a6fa5}
+@media (prefers-color-scheme:dark){:root{--bg:#141517;--card:#1d1f22;--ink:#e8e8e6;--muted:#a2a5ab;--line:#2f3236;--accent:#8ea2ff;
+--a:#46b37d;--b:#8cc35a;--c:#e0b43a;--d:#f08a4b;--f:#f0645a;--u:#8d9097;--high:#f0645a;--medium:#f08a4b;--low:#d4c24a;--info:#7fa3d9}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:19px;margin:40px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:15px;margin:0 0 6px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;margin-top:20px}
+.grade{display:inline-grid;place-items:center;border-radius:12px;color:#fff;font-weight:700}
+.grade.big{width:96px;height:96px;font-size:52px}
+.grade.sm{width:26px;height:26px;font-size:14px;border-radius:6px}
+.g-A{background:var(--a)}.g-B{background:var(--b)}.g-C{background:var(--c)}.g-D{background:var(--d)}.g-F{background:var(--f)}.g-\?{background:var(--u)}
+.verdict{font-size:18px;font-weight:600;margin-bottom:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.kpi .n{font-size:28px;font-weight:700;line-height:1.1}
+.kpi .l{font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.grid2,.hero{grid-template-columns:1fr}}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center}
+.bar{height:16px;border-radius:4px;min-width:2px}
+.stack{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:8px 0}
+.stack span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.tablewrap{overflow-x:auto}
+.sev{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:4px;color:#fff}
+.sev-high{background:var(--high)}.sev-medium{background:var(--medium)}.sev-low{background:var(--low)}.sev-info{background:var(--info)}
+.finding{margin-bottom:12px}
+.finding .head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.label{font-weight:600}
+details{border-top:1px solid var(--line)}
+details>summary{cursor:pointer;padding:10px 4px;list-style:none;display:grid;grid-template-columns:30px 1fr 70px 190px 120px;gap:10px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details[open]>summary{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.detail{padding:6px 4px 18px 44px}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+.ok{color:var(--a)}.bad{color:var(--f)}.unk{color:var(--u)}
+.explain{border-left:3px solid var(--accent)}
+footer{margin-top:48px;font-size:13px;color:var(--muted)}
+@media print{body{background:#fff}.card{break-inside:avoid}details{break-inside:avoid}details:not([open])>.detail{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Quantum-Readiness Report</h1>
+<p class="muted small">{{.Summary.Total}} targets · generated {{datetime .GeneratedAt}} UTC by qscan {{.Version}}</p>
+</header>
+
+{{with .Summary}}
+<section class="card hero" aria-label="Overall result">
+  <div class="grade big g-{{.Grade}}" role="img" aria-label="Overall grade {{.Grade}}">{{.Grade}}</div>
+  <div>
+    <div class="verdict">{{verdict .}}</div>
+    <p class="muted">Mean score {{score .MeanScore}} / 100 across {{.Scored}} scored targets{{if ne .Scored .Total}} ({{sub .Total .Scored}} could not be scored){{end}}.</p>
+  </div>
+</section>
+
+<section class="card explain" style="margin-top:16px" aria-label="What this means">
+  <h3>What this means</h3>
+  <p>Encrypted web traffic can be recorded today and decrypted years later, once large quantum computers exist. This is called <b>harvest now, decrypt later</b>. The defence is a <b>post-quantum key exchange</b> (such as X25519MLKEM768), which major browsers already support. Sites that use it keep today's traffic private in the future; sites that do not are exposed.</p>
+  <p class="muted small">Website certificates are also quantum-vulnerable, but that risk only matters at connection time, and public certificate authorities do not issue post-quantum certificates yet. The score therefore weighs key exchange most heavily. See <a href="#method">Methodology</a>.</p>
+</section>
+
+<div class="kpis">
+  <div class="card kpi"><div class="n ok">{{.PQPreferred}}</div><div class="l">use post-quantum key exchange</div></div>
+  <div class="card kpi"><div class="n" style="color:var(--c)">{{.PQNotPreferred}}</div><div class="l">support it, but don't prefer it</div></div>
+  <div class="card kpi"><div class="n bad">{{.ClassicalOnly}}</div><div class="l">classical only (exposed)</div></div>
+  <div class="card kpi"><div class="n unk">{{.PQUnknown}}</div><div class="l">could not be measured</div></div>
+  <div class="card kpi"><div class="n">{{.TLS13}}</div><div class="l">have TLS 1.3 enabled</div></div>
+  <div class="card kpi"><div class="n">{{.LegacyTLS}}</div><div class="l">still accept TLS 1.0/1.1</div></div>
+</div>
+
+<h2>Distribution</h2>
+<div class="grid2">
+  <section class="card" aria-label="Grade distribution">
+    <h3>Grades</h3>
+    <div class="bars">
+    {{$total := .Total}}{{$g := .Grades}}
+    {{range $k := gradeKeys}}
+      <span class="grade sm g-{{$k}}">{{$k}}</span>
+      <span><span class="bar g-{{$k}}" style="display:block;width:{{pct (index $g $k) $total}}%"></span></span>
+      <span class="small">{{index $g $k}}</span>
+    {{end}}
+    </div>
+    <p class="muted small" style="margin-top:10px">"?" means the key exchange could not be measured, so no score was given.</p>
+  </section>
+  <section class="card" aria-label="Key exchange status">
+    <h3>Key exchange</h3>
+    <div class="stack" role="img" aria-label="{{.PQPreferred}} post-quantum, {{.PQNotPreferred}} supported not preferred, {{.ClassicalOnly}} classical only, {{.PQUnknown}} unknown">
+      <span style="width:{{pct .PQPreferred .Total}}%;background:var(--a)"></span>
+      <span style="width:{{pct .PQNotPreferred .Total}}%;background:var(--c)"></span>
+      <span style="width:{{pct .ClassicalOnly .Total}}%;background:var(--f)"></span>
+      <span style="width:{{pct .PQUnknown .Total}}%;background:var(--u)"></span>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--a)"></i>Post-quantum {{pct .PQPreferred .Total}}%</span>
+      <span><i class="dot" style="background:var(--c)"></i>Supported, not preferred {{pct .PQNotPreferred .Total}}%</span>
+      <span><i class="dot" style="background:var(--f)"></i>Classical only {{pct .ClassicalOnly .Total}}%</span>
+      <span><i class="dot" style="background:var(--u)"></i>Unknown {{pct .PQUnknown .Total}}%</span>
+    </div>
+    <p class="muted small" style="margin-top:10px">Post-quantum certificates seen: {{.PQCertificates}} of {{.Reachable}} reachable targets.</p>
+  </section>
+</div>
+{{end}}
+
+{{with .Diff}}
+<h2>Changes since baseline</h2>
+<div class="card">
+  <p>Baseline from {{date .BaselineAt}}: mean score {{score .OldMean}} → {{score .NewMean}}; targets using post-quantum key exchange {{.OldPQPreferred}} → {{.NewPQPreferred}}.</p>
+  {{if .Changes}}
+  <div class="tablewrap"><table>
+    <thead><tr><th>Target</th><th>Change</th><th>Score</th><th>Grade</th><th>Key exchange</th></tr></thead>
+    <tbody>{{range .Changes}}<tr><td class="mono">{{.Target}}</td><td>{{.Kind}}</td><td>{{score .OldScore}} → {{score .NewScore}}</td><td>{{dash .OldGrade}} → {{dash .NewGrade}}</td><td>{{dash .OldExchange}} → {{dash .NewExchange}}</td></tr>{{end}}</tbody>
+  </table></div>
+  {{else}}<p class="muted">No target changed.</p>{{end}}
+</div>
+{{end}}
+
+<h2>Highest risk</h2>
+<div class="card tablewrap">
+<table>
+  <thead><tr><th>Grade</th><th>Target</th><th>Score</th><th>Key exchange</th><th>Top issue</th></tr></thead>
+  <tbody>
+  {{range topRisk .}}
+    <tr><td><span class="grade sm g-{{.Assessment.Grade}}">{{.Assessment.Grade}}</span></td>
+      <td class="mono">{{.Result.Target}}</td><td>{{score .Assessment.Score}}</td>
+      <td>{{dash .Result.Group}}</td><td>{{with topFinding .Assessment.Findings}}{{.Title}}{{else}}–{{end}}</td></tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+
+<h2>Findings and what to do</h2>
+{{range .Summary.Findings}}
+<div class="card finding">
+  <div class="head"><span class="sev sev-{{.Severity}}">{{.Severity}}</span><h3 style="margin:0">{{.Title}}</h3><span class="pill mono">{{.ID}}</span><span class="muted small">{{.Count}} target{{if ne .Count 1}}s{{end}}</span></div>
+  <p><span class="label">Why it matters.</span> {{.Why}}</p>
+  <p><span class="label">What to do.</span> {{.Fix}}</p>
+  <p class="muted small mono">{{join .Targets ", "}}</p>
+</div>
+{{end}}
+
+<h2>All targets</h2>
+<p class="muted small">Click a row for the evidence: every handshake that was sent, the question it answers and what the server did.</p>
+<div class="card" style="padding:4px 12px">
+<div class="small muted" style="display:grid;grid-template-columns:30px 1fr 70px 190px 120px;gap:10px;padding:8px 4px;text-transform:uppercase;font-size:12px;letter-spacing:.04em">
+  <span></span><span>Target</span><span>Score</span><span>Key exchange</span><span>TLS</span></div>
+{{range .Targets}}{{$r := .Result}}{{$a := .Assessment}}
+<details>
+  <summary><span class="grade sm g-{{$a.Grade}}">{{$a.Grade}}</span><span class="mono">{{$r.Target}}</span><span>{{score $a.Score}}{{if $a.Partial}}*{{end}}</span><span>{{dash $r.Group}}</span><span>{{dash $r.TLSVersion}}</span></summary>
+  <div class="detail">
+    {{if $r.Error}}<p class="bad small">Error: {{$r.Error}}</p>{{end}}
+    {{if $a.Partial}}<p class="muted small">* Some components could not be measured; the score uses the remaining weights.</p>{{end}}
+    <p class="small">PQ supported: <b class="{{tri $r.PQSupported}}">{{$r.PQSupported}}</b>{{if $r.PQGroups}} ({{join $r.PQGroups ", "}}){{end}} · PQ preferred: <b class="{{tri $r.PQPreferred}}">{{$r.PQPreferred}}</b> · classical still accepted: {{$r.ClassicalAccepted}} · versions: {{versions $r.Versions}}</p>
+    {{with $a.Components}}<p class="small muted">Score components: {{range $i, $c := .}}{{if $i}} · {{end}}{{$c.Name}} = {{$c.State}} ({{score $c.Points}} pts × {{$c.Weight}}){{end}}</p>{{end}}
+    {{range $a.Findings}}<p class="small"><span class="sev sev-{{.Severity}}">{{.Severity}}</span> <b>{{.Title}}</b>: <span class="muted">{{.Evidence}}</span></p>{{end}}
+    {{if $r.Chain}}
+    <h3 style="margin-top:14px">Certificate chain{{if eq $r.ChainVerified "yes"}} <span class="pill ok">verified</span>{{else if eq $r.ChainVerified "no"}} <span class="pill bad">not verified</span>{{end}}</h3>
+    <div class="tablewrap"><table class="small">
+      <thead><tr><th>#</th><th>Subject</th><th>Public key</th><th>Signature</th><th>Expires</th></tr></thead>
+      <tbody>{{range $i, $c := $r.Chain}}<tr><td>{{$i}}</td><td class="mono">{{$c.Subject}}</td><td>{{$c.PublicKey}} <span class="muted">({{$c.PublicKey.Class}})</span></td><td>{{$c.SignatureAlgorithm}}</td><td>{{date $c.NotAfter}}</td></tr>{{end}}</tbody>
+    </table></div>
+    {{end}}
+    <h3 style="margin-top:14px">Handshakes</h3>
+    <div class="tablewrap"><table class="small">
+      <thead><tr><th>Probe</th><th>Question</th><th>Offered</th><th>Result</th></tr></thead>
+      <tbody>{{range $r.Handshakes}}<tr><td class="mono">{{.Name}}</td><td>{{.Question}}</td><td class="muted">{{join .Offered "; "}}</td>
+        <td><b class="{{tri .Outcome}}">{{.Outcome}}</b> {{if eq .Outcome "yes"}}{{.Version}}, {{dash .Group}}{{if .HelloRetry}} (after HelloRetryRequest){{end}}{{else}}<span class="muted mono">{{.Error}}</span>{{end}}</td></tr>{{end}}</tbody>
+    </table></div>
+  </div>
+</details>
+{{end}}
+</div>
+
+<h2 id="method">Methodology</h2>
+<div class="card">
+  <p>Each target receives a few ordinary TLS handshakes. A <b>default</b> handshake offers post-quantum and classical groups together, as a modern browser does, and shows what the server <i>prefers</i>. One handshake per post-quantum group offers only that group and shows what the server <i>supports</i>. Further handshakes test classical-only key exchange and each TLS version. Anything that could not be measured is reported as <b>unknown</b>, never guessed.</p>
+  {{with .Model}}
+  <div class="tablewrap"><table class="small" style="margin:10px 0">
+    <thead><tr><th>Component</th><th>Weight</th><th>Points by state</th></tr></thead>
+    <tbody>
+      <tr><td>Key exchange</td><td>{{.Weights.KeyExchange}}</td><td>PQ preferred {{.KeyExchange.PQPreferred}} · PQ supported, not preferred {{.KeyExchange.PQSupportedNotPreferred}} · classical only {{.KeyExchange.ClassicalOnly}}</td></tr>
+      <tr><td>Certificate</td><td>{{.Weights.Certificate}}</td><td>post-quantum {{.Certificate.PostQuantum}} · classical, strong {{.Certificate.ClassicalStrong}} · classical, weak {{.Certificate.ClassicalWeak}}</td></tr>
+      <tr><td>Protocol</td><td>{{.Weights.Protocol}}</td><td>TLS 1.3 without legacy {{.Protocol.TLS13NoLegacy}} · TLS 1.3 with TLS 1.0/1.1 {{.Protocol.TLS13WithLegacy}} · TLS 1.2 max {{.Protocol.TLS12Max}} · older {{.Protocol.Older}}</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Grades: A ≥ {{index .Grades "A"}}, B ≥ {{index .Grades "B"}}, C ≥ {{index .Grades "C"}}, D ≥ {{index .Grades "D"}}, otherwise F. If key exchange cannot be measured no score is given.</p>
+  {{end}}
+  <p class="small muted">Sources: RFC 10024 (hybrid ML-KEM groups for TLS 1.3), NIST FIPS 203/204/205, NIST IR 8547 (quantum-vulnerable algorithms deprecated after 2030 and disallowed after 2035). A strong classical certificate earns most of its points because public CAs cannot issue post-quantum certificates yet.</p>
+</div>
+
+<footer>
+  qscan performs only standard TLS handshakes. Scan only systems you own or are authorised to assess. Results reflect the network path at scan time; CDNs and load balancers may answer differently from other locations.
+</footer>
+</main>
+</body>
+</html>

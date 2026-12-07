@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -18,7 +19,14 @@ import (
 const usage = `qscan - quantum-readiness scanner
 
 Usage:
-  qscan tls [flags] <host[:port]>...   probe TLS endpoints and print details
+  qscan tls  [flags] <host[:port]>...          probe endpoints and print every handshake
+  qscan scan [flags] [-i list.txt] [targets...] batch scan, score, write HTML/JSON/CSV reports
+  qscan diff <old.json> <new.json>             compare two scan reports
+  qscan version
+
+Run "qscan <command> -h" for flags.
+
+Exit codes: 0 ok, 1 error, 3 score below --fail-under.
 
 Only scan systems you own or are authorized to test. qscan performs ordinary
 TLS handshakes, but repeated probing can still be noticed or rate limited.
@@ -39,13 +47,27 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	switch args[0] {
 	case "tls":
 		err = cmdTLS(ctx, args[1:], stdout)
+	case "scan":
+		err = cmdScan(ctx, args[1:], stdout, stderr)
+	case "diff":
+		err = cmdDiff(args[1:], stdout)
+	case "version":
+		fmt.Fprintln(stdout, "qscan", version())
+		return 0
 	case "-h", "--help", "help":
 		fmt.Fprint(stdout, usage)
 		return 0
 	default:
 		err = fmt.Errorf("unknown command %q", args[0])
 	}
-	if err != nil {
+	var below errBelowThreshold
+	switch {
+	case errors.As(err, &below):
+		fmt.Fprintln(stderr, "qscan:", err)
+		return 3
+	case errors.Is(err, flag.ErrHelp):
+		return 0
+	case err != nil:
 		fmt.Fprintln(stderr, "qscan:", err)
 		return 1
 	}
