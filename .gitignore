@@ -1,0 +1,5 @@
+qscan.exe
+/qscan
+/dist/
+*.test
+/out/

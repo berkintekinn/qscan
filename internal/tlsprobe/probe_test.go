@@ -1,0 +1,201 @@
+package tlsprobe
+
+import (
+	"context"
+	"crypto/tls"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"os"
+	"slices"
+	"syscall"
+	"testing"
+	"time"
+
+	"github.com/berkintekinn/qscan/internal/pqc"
+	"github.com/berkintekinn/qscan/internal/tlstest"
+)
+
+func probe(t *testing.T, cfg *tls.Config, kt tlstest.KeyType) *Result {
+	t.Helper()
+	cert, pool := tlstest.Cert(t, kt)
+	if cfg.GetConfigForClient == nil {
+		cfg.Certificates = []tls.Certificate{cert}
+	} else {
+		cfg = tlstest.PrefersClassical(cert)
+	}
+	addr := tlstest.Serve(t, cfg)
+	return Probe(context.Background(), addr, Options{Timeout: 3 * time.Second, RootCAs: pool})
+}
+
+func TestProbe(t *testing.T) {
+	prefers := tlstest.PrefersClassical(tls.Certificate{}) // placeholder; probe() rebuilds it with a real cert
+	tests := []struct {
+		name          string
+		cfg           *tls.Config
+		key           tlstest.KeyType
+		wantGroup     string
+		wantSupported Tri
+		wantPreferred Tri
+		wantPQGroups  []string
+		wantClassical Tri
+		wantVersions  map[string]Tri
+		wantKey       string
+		wantSigClass  pqc.Class
+	}{
+		{
+			name: "pq-only server", key: tlstest.ECDSA256,
+			cfg:       &tls.Config{MinVersion: tls.VersionTLS13, CurvePreferences: []tls.CurveID{tls.X25519MLKEM768}},
+			wantGroup: "X25519MLKEM768", wantSupported: Yes, wantPreferred: Yes,
+			wantPQGroups: []string{"X25519MLKEM768"}, wantClassical: No,
+			wantVersions: map[string]Tri{"TLS 1.3": Yes, "TLS 1.2": No, "TLS 1.1": No, "TLS 1.0": No},
+			wantKey:      "ECDSA P-256", wantSigClass: pqc.Classical,
+		},
+		{
+			name: "classical-only server", key: tlstest.RSA2048,
+			cfg:       &tls.Config{CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256}},
+			wantGroup: "X25519", wantSupported: No, wantPreferred: No,
+			wantPQGroups: []string{}, wantClassical: Yes,
+			wantVersions: map[string]Tri{"TLS 1.3": Yes, "TLS 1.2": Yes, "TLS 1.1": No, "TLS 1.0": No},
+			wantKey:      "RSA-2048", wantSigClass: pqc.Classical,
+		},
+		{
+			name: "supports PQ but prefers classical", key: tlstest.ECDSA256, cfg: prefers,
+			wantGroup: "X25519", wantSupported: Yes, wantPreferred: No,
+			wantPQGroups: []string{"X25519MLKEM768"}, wantClassical: Yes,
+			wantKey: "ECDSA P-256", wantSigClass: pqc.Classical,
+		},
+		{
+			name: "all hybrid groups", key: tlstest.ECDSA256,
+			cfg:       &tls.Config{CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.SecP256r1MLKEM768, tls.SecP384r1MLKEM1024, tls.MLKEM1024, tls.X25519}},
+			wantGroup: "X25519MLKEM768", wantSupported: Yes, wantPreferred: Yes,
+			wantPQGroups:  []string{"X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024", "MLKEM1024"},
+			wantClassical: Yes, wantKey: "ECDSA P-256", wantSigClass: pqc.Classical,
+		},
+		{
+			name: "legacy TLS 1.0-1.2 server", key: tlstest.RSA2048,
+			cfg:       &tls.Config{MinVersion: tls.VersionTLS10, MaxVersion: tls.VersionTLS12},
+			wantGroup: "X25519", wantSupported: No, wantPreferred: No,
+			wantPQGroups: []string{}, wantClassical: Yes,
+			wantVersions: map[string]Tri{"TLS 1.3": No, "TLS 1.2": Yes, "TLS 1.1": Yes, "TLS 1.0": Yes},
+			wantKey:      "RSA-2048", wantSigClass: pqc.Classical,
+		},
+		{
+			name: "ML-DSA certificate", key: tlstest.MLDSA65,
+			cfg:       &tls.Config{MinVersion: tls.VersionTLS13},
+			wantGroup: "X25519MLKEM768", wantSupported: Yes, wantPreferred: Yes,
+			wantPQGroups:  []string{"X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024"},
+			wantClassical: Yes, wantKey: "ML-DSA ML-DSA-65", wantSigClass: pqc.PostQuantum,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			r := probe(t, tc.cfg, tc.key)
+			if !r.Reachable || r.Error != "" {
+				t.Fatalf("unexpected failure: reachable=%v err=%q handshakes=%+v", r.Reachable, r.Error, r.Handshakes)
+			}
+			if r.Group != tc.wantGroup {
+				t.Errorf("group = %q, want %q", r.Group, tc.wantGroup)
+			}
+			if r.PQSupported != tc.wantSupported || r.PQPreferred != tc.wantPreferred {
+				t.Errorf("pq supported/preferred = %s/%s, want %s/%s", r.PQSupported, r.PQPreferred, tc.wantSupported, tc.wantPreferred)
+			}
+			if !slices.Equal(r.PQGroups, tc.wantPQGroups) {
+				t.Errorf("pq groups = %v, want %v", r.PQGroups, tc.wantPQGroups)
+			}
+			if r.ClassicalAccepted != tc.wantClassical {
+				t.Errorf("classical accepted = %s, want %s", r.ClassicalAccepted, tc.wantClassical)
+			}
+			for v, want := range tc.wantVersions {
+				if r.Versions[v] != want {
+					t.Errorf("version %s = %s, want %s", v, r.Versions[v], want)
+				}
+			}
+			leaf := r.Leaf()
+			if leaf == nil {
+				t.Fatal("no certificate recorded")
+			}
+			if leaf.PublicKey.String() != tc.wantKey || leaf.SignatureClass != tc.wantSigClass {
+				t.Errorf("leaf key/sig = %s/%s, want %s/%s", leaf.PublicKey, leaf.SignatureClass, tc.wantKey, tc.wantSigClass)
+			}
+			if r.ChainVerified != Yes {
+				t.Errorf("chain not verified: %s", r.VerifyError)
+			}
+		})
+	}
+}
+
+func TestProbeUnreachable(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := ln.Addr().String()
+	_ = ln.Close() // nothing listens here now
+	r := Probe(context.Background(), addr, Options{Timeout: 2 * time.Second})
+	if r.Reachable || r.Error == "" {
+		t.Fatalf("expected unreachable with error, got reachable=%v err=%q", r.Reachable, r.Error)
+	}
+	// Nothing was measured, so nothing may be claimed.
+	if r.PQSupported != Unknown || r.PQPreferred != Unknown || r.ClassicalAccepted != Unknown {
+		t.Errorf("unreachable target must stay unknown, got %s/%s/%s", r.PQSupported, r.PQPreferred, r.ClassicalAccepted)
+	}
+}
+
+func TestProbeUntrustedChain(t *testing.T) {
+	cert, _ := tlstest.Cert(t, tlstest.ECDSA256)
+	addr := tlstest.Serve(t, &tls.Config{Certificates: []tls.Certificate{cert}})
+	_, otherPool := tlstest.Cert(t, tlstest.ECDSA256)
+	r := Probe(context.Background(), addr, Options{Timeout: 3 * time.Second, RootCAs: otherPool})
+	if r.ChainVerified != No || r.VerifyError == "" {
+		t.Errorf("chain verified = %s (%q), want no with error", r.ChainVerified, r.VerifyError)
+	}
+	if r.Leaf() == nil {
+		t.Error("certificate should still be recorded when verification fails")
+	}
+}
+
+func TestParseTarget(t *testing.T) {
+	tests := []struct{ in, host, addr string }{
+		{"example.com", "example.com", "example.com:443"},
+		{"example.com:8443", "example.com", "example.com:8443"},
+		{"https://example.com/path", "example.com", "example.com:443"},
+		{" example.com ", "example.com", "example.com:443"},
+		{"[::1]:8443", "::1", "[::1]:8443"},
+		{"::1", "::1", "[::1]:443"},
+	}
+	for _, tc := range tests {
+		host, addr, err := ParseTarget(tc.in)
+		if err != nil || host != tc.host || addr != tc.addr {
+			t.Errorf("ParseTarget(%q) = %q, %q, %v; want %q, %q", tc.in, host, addr, err, tc.host, tc.addr)
+		}
+	}
+	for _, bad := range []string{"", "   ", "exa mple.com"} {
+		if _, _, err := ParseTarget(bad); err == nil {
+			t.Errorf("ParseTarget(%q) should fail", bad)
+		}
+	}
+}
+
+func TestClassifyErr(t *testing.T) {
+	timeout := &net.OpError{Op: "read", Err: os.ErrDeadlineExceeded}
+	tests := []struct {
+		name string
+		err  error
+		want Tri
+	}{
+		{"alert", &net.OpError{Op: "remote error", Err: errors.New("tls: handshake failure")}, No},
+		{"eof after hello", fmt.Errorf("handshake: %w", io.EOF), No},
+		{"reset", &net.OpError{Op: "read", Err: syscall.ECONNRESET}, No},
+		{"timeout", timeout, Unknown},
+		{"dial refused", &net.OpError{Op: "dial", Err: syscall.ECONNREFUSED}, Unknown},
+		{"wrong group", errors.New("tls: server selected unsupported group"), No},
+		{"not tls", errors.New("tls: first record does not look like a TLS handshake"), Unknown},
+	}
+	for _, tc := range tests {
+		if got := classifyErr(tc.err); got != tc.want {
+			t.Errorf("%s: classifyErr = %s, want %s", tc.name, got, tc.want)
+		}
+	}
+}
