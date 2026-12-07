@@ -199,12 +199,14 @@ func Probe(ctx context.Context, target string, opts Options) *Result {
 		g := pqc.LookupGroup(id)
 		hs, _ := p.run(ctx, "pq-only:"+g.Name, "Does the server support "+g.Name+"?",
 			&tls.Config{MinVersion: tls.VersionTLS13, CurvePreferences: []tls.CurveID{id}})
-		r.Handshakes = append(r.Handshakes, hs)
-		if hs.Outcome == No && !explicitRefusal(hs.err) {
-			// The default handshake succeeded, so a bare close/reset here may be a middlebox
-			// dropping the large PQ ClientHello rather than the server refusing the group.
+		if hs.Outcome == No && !explicitRefusal(hs.err) && (state == nil || state.Version != tls.VersionTLS13) {
+			// A bare close/reset counts as a refusal only once a successful TLS 1.3 default
+			// handshake (which carries a PQ key share) has shown the path passes PQ hellos;
+			// otherwise a middlebox dropping large ClientHellos cannot be ruled out.
 			hs.Outcome = Unknown
+			hs.Error += " (no TLS alert, and no PQ-carrying handshake succeeded: treated as unknown)"
 		}
+		r.Handshakes = append(r.Handshakes, hs)
 		switch hs.Outcome {
 		case Yes:
 			r.PQGroups = append(r.PQGroups, g.Name)

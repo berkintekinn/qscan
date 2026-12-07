@@ -255,27 +255,52 @@ func TestProbeLegacyRSAKeyExchange(t *testing.T) {
 	}
 }
 
-// A connection dropped (no alert) only on PQ-only hellos looks like a middlebox,
-// not a server refusal: PQ support must stay unknown rather than become "no".
-func TestProbePQOnlyDropIsUnknown(t *testing.T) {
-	cert, pool := tlstest.Cert(t, tlstest.ECDSA256)
-	addr := tlstest.Serve(t, &tls.Config{
+// dropServer closes the TCP connection without an alert when drop(hello) is true.
+func dropServer(t *testing.T, drop func(*tls.ClientHelloInfo) bool) string {
+	cert, _ := tlstest.Cert(t, tlstest.ECDSA256)
+	return tlstest.Serve(t, &tls.Config{
 		Certificates:     []tls.Certificate{cert},
 		CurvePreferences: []tls.CurveID{tls.X25519},
 		GetConfigForClient: func(h *tls.ClientHelloInfo) (*tls.Config, error) {
-			if len(h.SupportedCurves) == 1 && pqc.LookupGroup(h.SupportedCurves[0]).Class.QuantumSafe() {
+			if drop(h) {
 				_ = h.Conn.Close()
 				return nil, errors.New("dropped")
 			}
 			return nil, nil
 		},
 	})
-	r := Probe(context.Background(), addr, Options{Timeout: 3 * time.Second, RootCAs: pool})
+}
+
+func offersPQ(h *tls.ClientHelloInfo) bool {
+	return slices.ContainsFunc(h.SupportedCurves, func(id tls.CurveID) bool { return pqc.LookupGroup(id).Class.QuantumSafe() })
+}
+
+// Like many real servers, this one resets (no alert) when no offered group is
+// acceptable. The default TLS 1.3 handshake carried a PQ key share and passed,
+// so the path is fine and the reset is the server refusing: "no".
+func TestProbePQOnlyResetAfterPQPathProven(t *testing.T) {
+	addr := dropServer(t, func(h *tls.ClientHelloInfo) bool { return len(h.SupportedCurves) == 1 && offersPQ(h) })
+	r := Probe(context.Background(), addr, Options{Timeout: 3 * time.Second})
+	if r.PQSupported != No || r.PQPreferred != No {
+		t.Errorf("PQSupported/PQPreferred = %s/%s, want no/no", r.PQSupported, r.PQPreferred)
+	}
+}
+
+// A middlebox that drops every hello carrying a PQ group: nothing proves the
+// path, so PQ-only drops must stay "unknown", never "no".
+func TestProbePQDroppedByMiddleboxIsUnknown(t *testing.T) {
+	addr := dropServer(t, offersPQ)
+	r := Probe(context.Background(), addr, Options{Timeout: 3 * time.Second})
 	if r.PQSupported != Unknown {
 		t.Errorf("PQSupported = %s, want unknown", r.PQSupported)
 	}
-	if r.PQPreferred != No {
-		t.Errorf("PQPreferred = %s, want no (default handshake chose classical)", r.PQPreferred)
+	for _, h := range r.Handshakes {
+		if strings.HasPrefix(h.Name, "pq-only:") && h.Outcome != Unknown {
+			t.Errorf("%s outcome = %s, want unknown in the recorded handshake too", h.Name, h.Outcome)
+		}
+	}
+	if r.ClassicalAccepted != Yes {
+		t.Errorf("ClassicalAccepted = %s, want yes", r.ClassicalAccepted)
 	}
 }
 
