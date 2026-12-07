@@ -1,0 +1,736 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-07T22:27:28Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "qscan",
+          "version": "v0.0.0-20261207222540-f32b694a1b31+dirty"
+        }
+      ]
+    },
+    "component": {
+      "bom-ref": "root",
+      "type": "application",
+      "name": "jwt"
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "crypto/algorithm/ecdsa",
+      "type": "cryptographic-asset",
+      "name": "ECDSA",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ecdsa.go",
+            "line": 34,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "ecdsa.go",
+            "line": 40,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "ecdsa.go",
+            "line": 46,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "ecdsa.go",
+            "line": 83,
+            "additionalContext": "go-ecdsa-call (medium confidence)"
+          },
+          {
+            "location": "ecdsa.go",
+            "line": 111,
+            "additionalContext": "go-ecdsa-call (medium confidence)"
+          },
+          {
+            "location": "ecdsa_test.go",
+            "line": 25,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "ecdsa_test.go",
+            "line": 33,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "ecdsa_test.go",
+            "line": 41,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "ecdsa_test.go",
+            "line": 49,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "ecdsa_utils.go",
+            "line": 4,
+            "additionalContext": "go-import (low confidence)"
+          },
+          {
+            "location": "parser_test.go",
+            "line": 354,
+            "additionalContext": "jose-alg (medium confidence)"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/ed25519",
+      "type": "cryptographic-asset",
+      "name": "Ed25519",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ed25519.go",
+            "line": 49,
+            "additionalContext": "go-ed25519-call (medium confidence)"
+          },
+          {
+            "location": "ed25519_utils.go",
+            "line": 5,
+            "additionalContext": "go-import (low confidence)"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/rsa",
+      "type": "cryptographic-asset",
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "http_example_test.go",
+            "line": 137,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "parser_test.go",
+            "line": 334,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "parser_test.go",
+            "line": 344,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "rsa.go",
+            "line": 25,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "rsa.go",
+            "line": 31,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "rsa.go",
+            "line": 37,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "rsa.go",
+            "line": 65,
+            "additionalContext": "go-rsa-call (medium confidence)"
+          },
+          {
+            "location": "rsa.go",
+            "line": 88,
+            "additionalContext": "go-rsa-call (medium confidence)"
+          },
+          {
+            "location": "rsa_pss.go",
+            "line": 31,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "rsa_pss.go",
+            "line": 48,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "rsa_pss.go",
+            "line": 65,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "rsa_pss.go",
+            "line": 103,
+            "additionalContext": "go-rsa-call (medium confidence)"
+          },
+          {
+            "location": "rsa_pss.go",
+            "line": 127,
+            "additionalContext": "go-rsa-call (medium confidence)"
+          },
+          {
+            "location": "rsa_pss_test.go",
+            "line": 24,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "rsa_pss_test.go",
+            "line": 31,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "rsa_pss_test.go",
+            "line": 38,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "rsa_pss_test.go",
+            "line": 45,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "rsa_test.go",
+            "line": 26,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "rsa_test.go",
+            "line": 32,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "rsa_test.go",
+            "line": 38,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "rsa_test.go",
+            "line": 44,
+            "additionalContext": "jose-alg (medium confidence)"
+          },
+          {
+            "location": "rsa_test.go",
+            "line": 123,
+            "additionalContext": "go-rsa-call (medium confidence)"
+          },
+          {
+            "location": "rsa_utils.go",
+            "line": 4,
+            "additionalContext": "go-import (low confidence)"
+          },
+          {
+            "location": "test/helpers.go",
+            "line": 5,
+            "additionalContext": "go-import (low confidence)"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/ml-dsa",
+      "type": "cryptographic-asset",
+      "name": "ML-DSA",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "post-quantum"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "mldsa.go",
+            "line": 69,
+            "additionalContext": "go-mldsa-call (medium confidence)"
+          },
+          {
+            "location": "mldsa_test.go",
+            "line": 26,
+            "additionalContext": "go-mldsa-call (medium confidence)"
+          },
+          {
+            "location": "mldsa_test.go",
+            "line": 55,
+            "additionalContext": "go-mldsa-call (medium confidence)"
+          },
+          {
+            "location": "mldsa_test.go",
+            "line": 76,
+            "additionalContext": "go-mldsa-call (medium confidence)"
+          },
+          {
+            "location": "mldsa_test.go",
+            "line": 126,
+            "additionalContext": "go-mldsa-call (medium confidence)"
+          },
+          {
+            "location": "mldsa_test.go",
+            "line": 130,
+            "additionalContext": "go-mldsa-call (medium confidence)"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/ecdsa-p-256",
+      "type": "cryptographic-asset",
+      "name": "ECDSA-P-256",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/test-ec256-private.pem@1",
+      "type": "cryptographic-asset",
+      "name": "ECDSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/ec256-private.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-256"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/public-key/test-ec256-public.pem@1",
+      "type": "cryptographic-asset",
+      "name": "ECDSA public-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/ec256-public.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-256"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/ecdsa-p-384",
+      "type": "cryptographic-asset",
+      "name": "ECDSA-P-384",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "P-384",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/test-ec384-private.pem@1",
+      "type": "cryptographic-asset",
+      "name": "ECDSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/ec384-private.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-384"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/public-key/test-ec384-public.pem@1",
+      "type": "cryptographic-asset",
+      "name": "ECDSA public-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/ec384-public.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-384"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/ecdsa-p-521",
+      "type": "cryptographic-asset",
+      "name": "ECDSA-P-521",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "P-521",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/test-ec512-private.pem@1",
+      "type": "cryptographic-asset",
+      "name": "ECDSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/ec512-private.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-521"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/public-key/test-ec512-public.pem@1",
+      "type": "cryptographic-asset",
+      "name": "ECDSA public-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/ec512-public.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-521"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/test-ed25519-private.pem@1",
+      "type": "cryptographic-asset",
+      "name": "Ed25519 private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/ed25519-private.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ed25519"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/public-key/test-ed25519-public.pem@1",
+      "type": "cryptographic-asset",
+      "name": "Ed25519 public-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/ed25519-public.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ed25519"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/public-key/test-examplepaddedkey-public.pem@1",
+      "type": "cryptographic-asset",
+      "name": "ECDSA public-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/examplePaddedKey-public.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-256"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/rsa-encrypted-or-unparsed",
+      "type": "cryptographic-asset",
+      "name": "RSA-encrypted or unparsed",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "curve": "encrypted or unparsed",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/test-privatesecure.pem@1",
+      "type": "cryptographic-asset",
+      "name": "RSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/privateSecure.pem",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/rsa-encrypted-or-unparsed"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/rsa-2048-bits",
+      "type": "cryptographic-asset",
+      "name": "RSA-2048 bits",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "2048",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/test-sample-key@1",
+      "type": "cryptographic-asset",
+      "name": "RSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/sample_key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/rsa-2048-bits",
+          "size": 2048
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/public-key/test-sample-key.pub@1",
+      "type": "cryptographic-asset",
+      "name": "RSA public-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "test/sample_key.pub",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/rsa-2048-bits",
+          "size": 2048
+        }
+      }
+    }
+  ]
+}

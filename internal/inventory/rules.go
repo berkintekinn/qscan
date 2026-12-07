@@ -52,7 +52,11 @@ type rule struct {
 	Alg      algo                        // used when resolve is nil
 	Resolve  func(m string) (algo, bool) // maps the captured name to an algorithm
 	IsImport bool                        // weaker evidence; reported only if no call matched in the file
+	Detail   func(m []string) string     // optional: parameter set or curve taken from the match
 }
+
+// mlkemParams turns a captured "768" into "ML-KEM-768".
+func mlkemParams(m []string) string { return "ML-KEM-" + m[1] }
 
 func re(s string) *regexp.Regexp { return regexp.MustCompile(s) }
 
@@ -113,7 +117,7 @@ var rules = []rule{
 	{ID: "go-elliptic-curve", Langs: []string{"go"}, Re: re(`\belliptic\.(P224|P256|P384|P521)\(\)`), Alg: algEC},
 	{ID: "go-ed25519-call", Langs: []string{"go"}, Re: re(`\bed25519\.(GenerateKey|Sign|Verify|VerifyWithOptions|NewKeyFromSeed)\(`), Alg: algEd25519},
 	{ID: "go-dsa-call", Langs: []string{"go"}, Re: re(`\bdsa\.(GenerateKey|GenerateParameters|Sign|Verify)\(`), Alg: algDSA},
-	{ID: "go-mlkem-call", Langs: []string{"go"}, Re: re(`\bmlkem\.(GenerateKey768|GenerateKey1024|NewEncapsulationKey768|NewEncapsulationKey1024|NewDecapsulationKey768|NewDecapsulationKey1024)\(`), Alg: algMLKEM},
+	{ID: "go-mlkem-call", Langs: []string{"go"}, Re: re(`\bmlkem\.(?:GenerateKey|NewEncapsulationKey|NewDecapsulationKey)(768|1024)\(`), Alg: algMLKEM, Detail: mlkemParams},
 	{ID: "go-mldsa-call", Langs: []string{"go"}, Re: re(`\bmldsa\.(GenerateKey|NewPrivateKey|NewPublicKey|Verify)\(`), Alg: algMLDSA},
 	{ID: "go-import", Langs: []string{"go"}, IsImport: true, Re: re(`"(crypto/rsa|crypto/ecdsa|crypto/ecdh|crypto/dsa|crypto/ed25519|crypto/elliptic|crypto/mlkem|crypto/mldsa|golang\.org/x/crypto/curve25519)"`),
 		Resolve: func(m string) (algo, bool) {
@@ -144,6 +148,7 @@ var rules = []rule{
 		Resolve: func(m string) (algo, bool) {
 			return map[string]algo{"PKCS1_OAEP": algRSAEnc, "PKCS1_v1_5": algRSA, "pkcs1_15": algRSASig, "pss": algRSASig, "DSS": algECDSA}[m], true
 		}},
+	{ID: "py-cryptography-mlkem", Langs: []string{"python"}, Re: re(`\bmlkem\.MLKEM(512|768|1024)(?:Private|Public)Key\.\w+\(`), Alg: algMLKEM, Detail: mlkemParams},
 	{ID: "py-paramiko-key", Langs: []string{"python"}, Re: re(`\b(RSAKey|ECDSAKey|DSSKey|Ed25519Key)\b`),
 		Resolve: func(m string) (algo, bool) {
 			return map[string]algo{"RSAKey": algRSASig, "ECDSAKey": algECDSA, "DSSKey": algDSA, "Ed25519Key": algEd25519}[m], true
@@ -157,7 +162,7 @@ var rules = []rule{
 
 	// --- Java / Kotlin (JCA)
 	{ID: "java-jca-getinstance", Langs: []string{"java", "kotlin"}, Re: re(`\b(?:KeyPairGenerator|KeyFactory|KeyAgreement|Signature|Cipher|KEM)\.getInstance\(\s*"([^"]+)"`), Resolve: byName},
-	{ID: "java-ec-spec", Langs: []string{"java", "kotlin"}, Re: re(`new\s+ECGenParameterSpec\(\s*"([^"]+)"`), Alg: algEC},
+	{ID: "java-ec-spec", Langs: []string{"java", "kotlin"}, Re: re(`new\s+ECGenParameterSpec\(\s*"([^"]+)"`), Alg: algEC, Detail: func(m []string) string { return m[1] }},
 	{ID: "java-rsa-spec", Langs: []string{"java", "kotlin"}, Re: re(`new\s+RSAKeyGenParameterSpec\(`), Alg: algRSA},
 
 	// --- JavaScript / TypeScript (Node crypto, WebCrypto, node-forge)

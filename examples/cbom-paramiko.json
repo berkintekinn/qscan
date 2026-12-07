@@ -1,0 +1,2130 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-07T22:27:28Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "qscan",
+          "version": "v0.0.0-20261207222540-f32b694a1b31+dirty"
+        }
+      ]
+    },
+    "component": {
+      "bom-ref": "root",
+      "type": "application",
+      "name": "paramiko"
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "crypto/algorithm/rsa",
+      "type": "cryptographic-asset",
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "paramiko/__init__.py",
+            "line": 69,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 197,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 239,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 477,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 35,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 144,
+            "additionalContext": "py-rsa-padding (medium confidence)"
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 172,
+            "additionalContext": "py-rsa-padding (medium confidence)"
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 187,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 189,
+            "additionalContext": "py-cryptography-generate (medium confidence)"
+          },
+          {
+            "location": "paramiko/rsakey.py",
+            "line": 192,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 109,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 312,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 313,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 314,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 315,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 794,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 1320,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/_util.py",
+            "line": 21,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/_util.py",
+            "line": 287,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/agent.py",
+            "line": 5,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/agent.py",
+            "line": 143,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 27,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 154,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 169,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 199,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 209,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 17,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 86,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 126,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 133,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 18,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 55,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 104,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 135,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 184,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 197,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 232,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 272,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 128,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 129,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 174,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 385,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 386,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 488,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 489,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 613,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 620,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_hostkeys.py",
+            "line": 89,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_hostkeys.py",
+            "line": 112,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 40,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 503,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 517,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 40,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 137,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 149,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 160,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 165,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 168,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 180,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 182,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 188,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 198,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 208,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 413,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 429,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 455,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 462,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 469,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 472,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 541,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_ssh_exception.py",
+            "line": 4,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_ssh_exception.py",
+            "line": 60,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_ssh_exception.py",
+            "line": 61,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 42,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 117,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 118,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 183,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 184,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 209,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 210,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 860,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 861,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1210,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_transport.py",
+            "line": 1232,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_util.py",
+            "line": 76,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/ecdsa",
+      "type": "cryptographic-asset",
+      "name": "ECDSA",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "paramiko/__init__.py",
+            "line": 70,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 71,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 97,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 226,
+            "additionalContext": "py-cryptography-ec (medium confidence)"
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 244,
+            "additionalContext": "py-cryptography-ec (medium confidence)"
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 262,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 271,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 197,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 243,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 292,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 97,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 316,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 317,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 318,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 319,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 320,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 321,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 14,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 147,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 13,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 186,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 200,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 247,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 273,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 177,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 363,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 608,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 617,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 37,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 217,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 224,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 231,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 238,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 246,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 258,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 262,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 274,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 276,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 283,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 293,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 297,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 309,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 313,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 332,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 336,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 338,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 345,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 355,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 359,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 374,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 378,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 390,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 392,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 399,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 409,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 439,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 564,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 591,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 598,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_util.py",
+            "line": 65,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/ed25519",
+      "type": "cryptographic-asset",
+      "name": "Ed25519",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "paramiko/__init__.py",
+            "line": 71,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/ed25519key.py",
+            "line": 30,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 197,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 241,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/pkey.py",
+            "line": 261,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 98,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 322,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "paramiko/transport.py",
+            "line": 323,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/_util.py",
+            "line": 19,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/_util.py",
+            "line": 91,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 20,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/auth.py",
+            "line": 83,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 15,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/conftest.py",
+            "line": 140,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 14,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 173,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 188,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 203,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 244,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 307,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/pkey.py",
+            "line": 314,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 41,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_client.py",
+            "line": 712,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_hostkeys.py",
+            "line": 113,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 38,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 477,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 478,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 485,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 491,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 497,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 499,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 511,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 514,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 521,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_pkey.py",
+            "line": 531,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          },
+          {
+            "location": "tests/test_util.py",
+            "line": 66,
+            "additionalContext": "py-paramiko-key (medium confidence)"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/ec",
+      "type": "cryptographic-asset",
+      "name": "EC",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "paramiko/ecdsakey.py",
+            "line": 270,
+            "additionalContext": "py-cryptography-generate (medium confidence)"
+          },
+          {
+            "location": "paramiko/kex_ecdh_nist.py",
+            "line": 59,
+            "additionalContext": "py-cryptography-generate (medium confidence)"
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 31,
+            "additionalContext": "py-import (low confidence)"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/x25519",
+      "type": "cryptographic-asset",
+      "name": "X25519",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "paramiko/kex_curve25519.py",
+            "line": 30,
+            "additionalContext": "py-cryptography-edx (medium confidence)"
+          },
+          {
+            "location": "paramiko/kex_curve25519.py",
+            "line": 45,
+            "additionalContext": "py-cryptography-edx (medium confidence)"
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 76,
+            "additionalContext": "py-cryptography-edx (medium confidence)"
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 84,
+            "additionalContext": "py-cryptography-edx (medium confidence)"
+          },
+          {
+            "location": "tests/test_kex.py",
+            "line": 142,
+            "additionalContext": "py-cryptography-edx (medium confidence)"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/ecdh",
+      "type": "cryptographic-asset",
+      "name": "ECDH",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "paramiko/kex_ecdh_nist.py",
+            "line": 71,
+            "additionalContext": "py-cryptography-ec (medium confidence)"
+          },
+          {
+            "location": "paramiko/kex_ecdh_nist.py",
+            "line": 117,
+            "additionalContext": "py-cryptography-ec (medium confidence)"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/ml-kem-ml-kem-768",
+      "type": "cryptographic-asset",
+      "name": "ML-KEM-ML-KEM-768",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "post-quantum"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 75,
+            "additionalContext": "py-cryptography-mlkem (medium confidence)"
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 88,
+            "additionalContext": "py-cryptography-mlkem (medium confidence)"
+          },
+          {
+            "location": "paramiko/kex_mlkem.py",
+            "line": 135,
+            "additionalContext": "py-cryptography-mlkem (medium confidence)"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "ML-KEM-768",
+          "nistQuantumSecurityLevel": 3
+        }
+      }
+    },
+    {
+      "bom-ref": "lib/pypi-paramiko@pyproject.toml",
+      "type": "library",
+      "name": "paramiko",
+      "description": "Provides: SSH RSA, ECDSA, Ed25519, DSA, DH/ECDH key exchange",
+      "purl": "pkg:pypi/paramiko",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "pyproject.toml",
+            "line": 2
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "lib/pypi-cryptography@pyproject.toml",
+      "type": "library",
+      "name": "cryptography",
+      "description": "Provides: RSA, ECDSA, ECDH, DH, DSA, Ed25519, X25519",
+      "purl": "pkg:pypi/cryptography",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "unknown"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "pyproject.toml",
+            "line": 13
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "lib/pypi-pynacl@pyproject.toml",
+      "type": "library",
+      "name": "pynacl",
+      "description": "Provides: Curve25519, Ed25519",
+      "purl": "pkg:pypi/pynacl",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "pyproject.toml",
+            "line": 15
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/ecdsa-p-256",
+      "type": "cryptographic-asset",
+      "name": "ECDSA-P-256",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-support-ecdsa-256.key@1",
+      "type": "cryptographic-asset",
+      "name": "ECDSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/_support/ecdsa-256.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-256"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-support-ed25519.key@1",
+      "type": "cryptographic-asset",
+      "name": "Ed25519 private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/_support/ed25519.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ed25519"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/unknown-unparsed-private-key",
+      "type": "cryptographic-asset",
+      "name": "unknown-unparsed private key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "unknown"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown",
+          "curve": "unparsed private key"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-support-ed448.key@1",
+      "type": "cryptographic-asset",
+      "name": "unknown private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "unknown"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/_support/ed448.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/unknown-unparsed-private-key"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/rsa-1024-bits",
+      "type": "cryptographic-asset",
+      "name": "RSA-1024 bits",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "1024",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-support-rsa-lonely.key@1",
+      "type": "cryptographic-asset",
+      "name": "RSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/_support/rsa-lonely.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/rsa-1024-bits",
+          "size": 1024
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/rsa-3072-bits",
+      "type": "cryptographic-asset",
+      "name": "RSA-3072 bits",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "3072",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-support-rsa-passphrased.key@1",
+      "type": "cryptographic-asset",
+      "name": "RSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/_support/rsa-passphrased.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/rsa-3072-bits",
+          "size": 3072
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-support-rsa.key@1",
+      "type": "cryptographic-asset",
+      "name": "RSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/_support/rsa.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/rsa-1024-bits",
+          "size": 1024
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-badhash-key1.ed25519.key@1",
+      "type": "cryptographic-asset",
+      "name": "Ed25519 private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/badhash_key1.ed25519.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ed25519"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-badhash-key2.ed25519.key@1",
+      "type": "cryptographic-asset",
+      "name": "Ed25519 private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/badhash_key2.ed25519.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ed25519"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/ecdsa-p-384",
+      "type": "cryptographic-asset",
+      "name": "ECDSA-P-384",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "P-384",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-test-ecdsa-384.key@1",
+      "type": "cryptographic-asset",
+      "name": "ECDSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_ecdsa_384.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-384"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/ecdsa-nistp384",
+      "type": "cryptographic-asset",
+      "name": "ECDSA-nistp384",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "nistp384",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-test-ecdsa-384-openssh.key@1",
+      "type": "cryptographic-asset",
+      "name": "ECDSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_ecdsa_384_openssh.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-nistp384"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/ecdsa-p-521",
+      "type": "cryptographic-asset",
+      "name": "ECDSA-P-521",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "P-521",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-test-ecdsa-521.key@1",
+      "type": "cryptographic-asset",
+      "name": "ECDSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_ecdsa_521.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-521"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/ec-encrypted-or-unparsed",
+      "type": "cryptographic-asset",
+      "name": "EC-encrypted or unparsed",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "curve": "encrypted or unparsed",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-test-ecdsa-password-256.key@1",
+      "type": "cryptographic-asset",
+      "name": "EC private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_ecdsa_password_256.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ec-encrypted-or-unparsed"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-test-ecdsa-password-384.key@1",
+      "type": "cryptographic-asset",
+      "name": "EC private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_ecdsa_password_384.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ec-encrypted-or-unparsed"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-test-ecdsa-password-521.key@1",
+      "type": "cryptographic-asset",
+      "name": "EC private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_ecdsa_password_521.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ec-encrypted-or-unparsed"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-test-ed25519-funky-padding.key@1",
+      "type": "cryptographic-asset",
+      "name": "Ed25519 private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_ed25519-funky-padding.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ed25519"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-test-ed25519-funky-padding-password.key@1",
+      "type": "cryptographic-asset",
+      "name": "Ed25519 private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_ed25519-funky-padding_password.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ed25519"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-test-ed25519-password.key@1",
+      "type": "cryptographic-asset",
+      "name": "Ed25519 private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_ed25519_password.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ed25519"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/public-key/tests-test-hostkeys.py@41",
+      "type": "cryptographic-asset",
+      "name": "Ed25519 public-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_hostkeys.py",
+            "line": 41
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ed25519"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/ecdsa-nistp256",
+      "type": "cryptographic-asset",
+      "name": "ECDSA-nistp256",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "nistp256",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/public-key/tests-test-hostkeys.py@43",
+      "type": "cryptographic-asset",
+      "name": "ECDSA public-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_hostkeys.py",
+            "line": 43
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-nistp256"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-test-pkey.py@70",
+      "type": "cryptographic-asset",
+      "name": "RSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_pkey.py",
+            "line": 70
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/rsa-1024-bits",
+          "size": 1024
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-test-pkey.py@88",
+      "type": "cryptographic-asset",
+      "name": "ECDSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_pkey.py",
+            "line": 88
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-256"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-test-pkey.py@96",
+      "type": "cryptographic-asset",
+      "name": "ECDSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_pkey.py",
+            "line": 96
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-384"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-test-pkey.py@105",
+      "type": "cryptographic-asset",
+      "name": "ECDSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_pkey.py",
+            "line": 105
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/ecdsa-p-521"
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/public-key/tests-test-rsa.key.pub@1",
+      "type": "cryptographic-asset",
+      "name": "RSA public-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_rsa.key.pub",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/rsa-1024-bits",
+          "size": 1024
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/rsa-2048-bits",
+      "type": "cryptographic-asset",
+      "name": "RSA-2048 bits",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "2048",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-test-rsa-openssh.key@1",
+      "type": "cryptographic-asset",
+      "name": "RSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_rsa_openssh.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/rsa-2048-bits",
+          "size": 2048
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-test-rsa-openssh-nopad.key@1",
+      "type": "cryptographic-asset",
+      "name": "RSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_rsa_openssh_nopad.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/rsa-2048-bits",
+          "size": 2048
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/algorithm/rsa-encrypted-or-unparsed",
+      "type": "cryptographic-asset",
+      "name": "RSA-encrypted or unparsed",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "curve": "encrypted or unparsed",
+          "nistQuantumSecurityLevel": 0
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto/private-key/tests-test-rsa-password.key@1",
+      "type": "cryptographic-asset",
+      "name": "RSA private-key",
+      "properties": [
+        {
+          "name": "qscan:quantum-class",
+          "value": "classical"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "tests/test_rsa_password.key",
+            "line": 1
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "crypto/algorithm/rsa-encrypted-or-unparsed"
+        }
+      }
+    }
+  ]
+}

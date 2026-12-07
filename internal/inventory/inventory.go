@@ -166,8 +166,8 @@ func scanSource(rel, lang string, data []byte) []Occurrence {
 				for _, a := range resolve(r, m) {
 					o := Occurrence{File: rel, Line: n, Kind: KindSource, Language: lang, Algorithm: a.Name, Primitive: a.Primitive,
 						Class: a.Class, Rule: r.ID, Confidence: "medium", Snippet: truncate(trimmed, 160)}
-					if r.ID == "java-ec-spec" && len(m) > 1 {
-						o.Detail = m[1]
+					if r.Detail != nil {
+						o.Detail = r.Detail(m)
 					}
 					if r.IsImport {
 						o.Confidence = "low"

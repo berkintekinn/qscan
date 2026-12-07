@@ -135,11 +135,12 @@ func TestScanFindsAssets(t *testing.T) {
 		{"svc/keys.go", 14, "RSA", KindSource, ""},
 		{"svc/keys.go", 15, "ECDSA", KindSource, ""},
 		{"svc/keys.go", 15, "EC", KindSource, ""},
-		{"svc/keys.go", 16, "ML-KEM", KindSource, ""},
+		{"svc/keys.go", 16, "ML-KEM", KindSource, "ML-KEM-768"},
 		// Python
 		{"py/sign.py", 5, "RSA", KindSource, ""},
 		{"py/sign.py", 6, "ECDH", KindSource, ""},
 		{"py/sign.py", 7, "RSA", KindSource, ""},
+		{"py/sign.py", 8, "ML-KEM", KindSource, "ML-KEM-768"},
 		// Java
 		{"java/Crypto.java", 6, "ECDSA", KindSource, ""},
 		{"java/Crypto.java", 7, "RSA", KindSource, ""},
