@@ -9,6 +9,7 @@ import (
 	"net"
 	"os"
 	"slices"
+	"strings"
 	"syscall"
 	"testing"
 	"time"
@@ -119,6 +120,11 @@ func TestProbe(t *testing.T) {
 			if leaf.PublicKey.String() != tc.wantKey || leaf.SignatureClass != tc.wantSigClass {
 				t.Errorf("leaf key/sig = %s/%s, want %s/%s", leaf.PublicKey, leaf.SignatureClass, tc.wantKey, tc.wantSigClass)
 			}
+			if tc.wantVersions["TLS 1.3"] == No {
+				if len(r.Notes) == 0 || slices.ContainsFunc(r.Handshakes, func(h Handshake) bool { return strings.HasPrefix(h.Name, "pq-only") }) {
+					t.Errorf("TLS 1.2 server: PQ probes must be skipped with a note; notes=%v", r.Notes)
+				}
+			}
 			if r.ChainVerified != Yes {
 				t.Errorf("chain not verified: %s", r.VerifyError)
 			}
@@ -197,5 +203,14 @@ func TestClassifyErr(t *testing.T) {
 		if got := classifyErr(tc.err); got != tc.want {
 			t.Errorf("%s: classifyErr = %s, want %s", tc.name, got, tc.want)
 		}
+	}
+}
+
+func TestErrTextHidesLocalAddress(t *testing.T) {
+	local := &net.TCPAddr{IP: net.IPv4(192, 168, 1, 8), Port: 57243}
+	remote := &net.TCPAddr{IP: net.IPv4(203, 0, 113, 5), Port: 443}
+	got := errText(fmt.Errorf("handshake: %w", &net.OpError{Op: "read", Net: "tcp", Source: local, Addr: remote, Err: syscall.ECONNRESET}))
+	if strings.Contains(got, "192.168.1.8") || !strings.Contains(got, "203.0.113.5:443") {
+		t.Errorf("errText = %q: must drop the local address and keep the remote one", got)
 	}
 }

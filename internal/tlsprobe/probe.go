@@ -95,6 +95,7 @@ type Result struct {
 	VerifyError   string     `json:"verify_error,omitempty"`
 
 	Handshakes []Handshake `json:"handshakes"`
+	Notes      []string    `json:"notes,omitempty"` // conclusions drawn without a dedicated handshake, with their reason
 }
 
 // Leaf returns the end-entity certificate, or nil.
@@ -179,8 +180,17 @@ func Probe(ctx context.Context, target string, opts Options) *Result {
 	}
 
 	// 2. Each PQ group alone (TLS 1.3 only: RFC 10024 defines hybrids for TLS 1.3).
+	// A server that answered a TLS 1.3 offer with TLS 1.2 cannot support them, so those
+	// probes are skipped; some such servers stall on TLS 1.3-only hellos instead of refusing.
 	anyPQUnknown := false
+	if r.Versions["TLS 1.3"] == No {
+		r.Notes = append(r.Notes, "PQ-only handshakes skipped: the server negotiated "+r.TLSVersion+
+			" although TLS 1.3 was offered, and PQ groups exist only in TLS 1.3 (RFC 10024).")
+	}
 	for _, id := range pqc.PQGroups() {
+		if r.Versions["TLS 1.3"] == No {
+			break
+		}
 		g := pqc.LookupGroup(id)
 		hs, _ := p.run(ctx, "pq-only:"+g.Name, "Does the server support "+g.Name+"?",
 			&tls.Config{MinVersion: tls.VersionTLS13, CurvePreferences: []tls.CurveID{id}})
@@ -252,7 +262,7 @@ func (p prober) run(ctx context.Context, name, question string, cfg *tls.Config)
 	d := tls.Dialer{NetDialer: &net.Dialer{}, Config: cfg}
 	conn, err := d.DialContext(ctx, "tcp", p.addr)
 	if err != nil {
-		hs.Outcome, hs.Error = classifyErr(err), err.Error()
+		hs.Outcome, hs.Error = classifyErr(err), errText(err)
 		return hs, nil
 	}
 	defer func() { _ = conn.Close() }()
@@ -316,6 +326,19 @@ func classifyErr(err error) Tri {
 		return No // server answered with parameters we did not offer
 	}
 	return Unknown
+}
+
+// errText renders an error without the scanner's own local address, so reports
+// can be shared without leaking the scanning host's (often private) IP.
+func errText(err error) string {
+	var op *net.OpError
+	if errors.As(err, &op) && op.Err != nil {
+		if op.Addr != nil {
+			return op.Op + " " + op.Addr.String() + ": " + op.Err.Error()
+		}
+		return op.Op + ": " + op.Err.Error()
+	}
+	return err.Error()
 }
 
 // isReset catches platform-specific "connection reset" errors (e.g. WSAECONNRESET on Windows).

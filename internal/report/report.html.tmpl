@@ -6,8 +6,8 @@
 <title>Quantum-Readiness Report · {{.Summary.Total}} targets · {{date .GeneratedAt}}</title>
 <style>
 :root{--bg:#f7f7f5;--card:#fff;--ink:#1c1d1f;--muted:#5d6066;--line:#e3e3df;--accent:#2b4acb;
---a:#1e7d4f;--b:#5a9a2f;--c:#b88a00;--d:#c8611a;--f:#b3261e;--u:#7a7d84;
---high:#b3261e;--medium:#c8611a;--low:#8a7a00;--info:#4a6fa5}
+--a:#1e7d4f;--b:#5a9a2f;--c:#8f6b00;--d:#c8611a;--f:#b3261e;--u:#7a7d84;
+--high:#b3261e;--medium:#c8611a;--low:#766800;--info:#4a6fa5}
 @media (prefers-color-scheme:dark){:root{--bg:#141517;--card:#1d1f22;--ink:#e8e8e6;--muted:#a2a5ab;--line:#2f3236;--accent:#8ea2ff;
 --a:#46b37d;--b:#8cc35a;--c:#e0b43a;--d:#f08a4b;--f:#f0645a;--u:#8d9097;--high:#f0645a;--medium:#f08a4b;--low:#d4c24a;--info:#7fa3d9}}
 *{box-sizing:border-box}
@@ -171,6 +171,7 @@ footer{margin-top:48px;font-size:13px;color:var(--muted)}
   <summary><span class="grade sm g-{{$a.Grade}}">{{$a.Grade}}</span><span class="mono">{{$r.Target}}</span><span>{{score $a.Score}}{{if $a.Partial}}*{{end}}</span><span>{{dash $r.Group}}</span><span>{{dash $r.TLSVersion}}</span></summary>
   <div class="detail">
     {{if $r.Error}}<p class="bad small">Error: {{$r.Error}}</p>{{end}}
+    {{range $r.Notes}}<p class="muted small">Note: {{.}}</p>{{end}}
     {{if $a.Partial}}<p class="muted small">* Some components could not be measured; the score uses the remaining weights.</p>{{end}}
     <p class="small">PQ supported: <b class="{{tri $r.PQSupported}}">{{$r.PQSupported}}</b>{{if $r.PQGroups}} ({{join $r.PQGroups ", "}}){{end}} · PQ preferred: <b class="{{tri $r.PQPreferred}}">{{$r.PQPreferred}}</b> · classical still accepted: {{$r.ClassicalAccepted}} · versions: {{versions $r.Versions}}</p>
     {{with $a.Components}}<p class="small muted">Score components: {{range $i, $c := .}}{{if $i}} · {{end}}{{$c.Name}} = {{$c.State}} ({{score $c.Points}} pts × {{$c.Weight}}){{end}}</p>{{end}}

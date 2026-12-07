@@ -125,6 +125,9 @@ func printResult(w io.Writer, r *tlsprobe.Result) {
 			i, label, c.Subject, c.PublicKey, c.SignatureAlgorithm, c.SignatureClass, c.NotAfter.Format("2006-01-02"))
 	}
 	fmt.Fprintf(w, "   chain verified     %s %s\n", r.ChainVerified, r.VerifyError)
+	for _, n := range r.Notes {
+		fmt.Fprintf(w, "   note: %s\n", n)
+	}
 	fmt.Fprintln(w, "   handshakes:")
 	for _, h := range r.Handshakes {
 		detail := h.Group

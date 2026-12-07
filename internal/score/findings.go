@@ -54,7 +54,11 @@ func findings(r *tlsprobe.Result) []Finding {
 			"Browsers offer both PQ and classical groups; this server picks the classical one, so real-world traffic is still exposed to harvest-now-decrypt-later.",
 			"Change the server's group preference order to put X25519MLKEM768 before X25519."})
 	case r.PQSupported == tlsprobe.No:
-		add(Finding{"QS-KEX-001", High, "No post-quantum key exchange", "negotiated " + orUnknown(r.Group) + "; every PQ-only handshake was refused",
+		evidence := "negotiated " + orUnknown(r.Group) + "; every PQ-only handshake was refused"
+		if r.Versions["TLS 1.3"] == tlsprobe.No {
+			evidence = "negotiated " + orUnknown(r.Group) + " over " + orUnknown(r.TLSVersion) + "; without TLS 1.3 no PQ group can be negotiated"
+		}
+		add(Finding{"QS-KEX-001", High, "No post-quantum key exchange", evidence,
 			"Session keys come from classical (EC)DH only. An adversary who records this traffic now can decrypt it once a cryptographically relevant quantum computer exists (harvest now, decrypt later). NIST IR 8547 prioritises key establishment for exactly this reason.",
 			enableHybrid})
 	default:
