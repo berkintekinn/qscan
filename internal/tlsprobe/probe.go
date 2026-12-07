@@ -55,6 +55,7 @@ type Handshake struct {
 	Group       string    `json:"group,omitempty"`
 	GroupClass  pqc.Class `json:"group_class,omitempty"`
 	HelloRetry  bool      `json:"hello_retry_request,omitempty"`
+	err         error     // raw failure, for decisions that need more than Outcome
 }
 
 // CertInfo describes one certificate of the served chain.
@@ -199,6 +200,11 @@ func Probe(ctx context.Context, target string, opts Options) *Result {
 		hs, _ := p.run(ctx, "pq-only:"+g.Name, "Does the server support "+g.Name+"?",
 			&tls.Config{MinVersion: tls.VersionTLS13, CurvePreferences: []tls.CurveID{id}})
 		r.Handshakes = append(r.Handshakes, hs)
+		if hs.Outcome == No && !explicitRefusal(hs.err) {
+			// The default handshake succeeded, so a bare close/reset here may be a middlebox
+			// dropping the large PQ ClientHello rather than the server refusing the group.
+			hs.Outcome = Unknown
+		}
 		switch hs.Outcome {
 		case Yes:
 			r.PQGroups = append(r.PQGroups, g.Name)
@@ -224,7 +230,7 @@ func Probe(ctx context.Context, target string, opts Options) *Result {
 
 	// 3. Classical groups only.
 	cl, _ := p.run(ctx, "classical-only", "Does the server still accept purely classical (quantum-vulnerable) key exchange?",
-		&tls.Config{MinVersion: tls.VersionTLS12, CurvePreferences: pqc.ClassicalGroups()})
+		&tls.Config{MinVersion: tls.VersionTLS12, CurvePreferences: pqc.ClassicalGroups(), CipherSuites: allSuites()})
 	r.Handshakes = append(r.Handshakes, cl)
 	r.ClassicalAccepted = cl.Outcome
 
@@ -235,7 +241,7 @@ func Probe(ctx context.Context, target string, opts Options) *Result {
 			continue
 		}
 		hs, st := p.run(ctx, strings.ToLower(strings.ReplaceAll(name, " ", ""))+"-only", "Is "+name+" enabled?",
-			&tls.Config{MinVersion: v, MaxVersion: v})
+			&tls.Config{MinVersion: v, MaxVersion: v, CipherSuites: allSuites()})
 		r.Handshakes = append(r.Handshakes, hs)
 		r.Versions[name] = hs.Outcome
 		if st != nil && r.Chain == nil {
@@ -243,7 +249,15 @@ func Probe(ctx context.Context, target string, opts Options) *Result {
 		}
 	}
 	if !slices.ContainsFunc(r.Handshakes, func(h Handshake) bool { return h.Outcome == Yes }) {
+		// Something answered but never completed a handshake (not TLS, or rejects every
+		// client): refusals tell us nothing about PQ or versions, so nothing is measured.
 		r.Error = "no handshake succeeded"
+		r.Reachable = false
+		r.PQSupported, r.PQPreferred, r.ClassicalAccepted = Unknown, Unknown, Unknown
+		r.PQGroups = []string{}
+		for v := range r.Versions {
+			r.Versions[v] = Unknown
+		}
 	}
 	return r
 }
@@ -266,7 +280,7 @@ func (p prober) run(ctx context.Context, name, question string, cfg *tls.Config)
 	d := tls.Dialer{NetDialer: &net.Dialer{}, Config: cfg}
 	conn, err := d.DialContext(ctx, "tcp", p.addr)
 	if err != nil {
-		hs.Outcome, hs.Error = classifyErr(err), errText(err)
+		hs.Outcome, hs.Error, hs.err = classifyErr(err), errText(err), err
 		return hs, nil
 	}
 	defer func() { _ = conn.Close() }()
@@ -330,6 +344,32 @@ func classifyErr(err error) Tri {
 		return No // server answered with parameters we did not offer
 	}
 	return Unknown
+}
+
+// explicitRefusal reports whether the server itself said no: a TLS alert, or
+// parameters we never offered.
+func explicitRefusal(err error) bool {
+	if err == nil {
+		return false
+	}
+	var op *net.OpError
+	if errors.As(err, &op) && op.Op == "remote error" {
+		return true
+	}
+	msg := err.Error()
+	return strings.Contains(msg, "server selected unsupported") || strings.Contains(msg, "server chose an unconfigured")
+}
+
+// allSuites offers every cipher suite Go implements, insecure ones included, so
+// a version probe is not refused merely because the default list dropped the
+// server's only suites (e.g. RSA key exchange on legacy servers). TLS 1.3
+// suites are not configurable and are ignored here.
+func allSuites() []uint16 {
+	var ids []uint16
+	for _, cs := range append(tls.CipherSuites(), tls.InsecureCipherSuites()...) {
+		ids = append(ids, cs.ID)
+	}
+	return ids
 }
 
 // errText renders an error without the scanner's own local address, so reports

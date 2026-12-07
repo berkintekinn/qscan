@@ -293,3 +293,42 @@ func TestScanDoesNotFollowSymlinksOutsideRoot(t *testing.T) {
 		t.Errorf("scanner followed a symlink out of the root: %+v", res.Occurrences)
 	}
 }
+
+func TestSnippetRedactsKeyMaterial(t *testing.T) {
+	for _, line := range []string{
+		`key := "-----BEGIN RSA PRIVATE KEY-----"`,
+		`priv = rsa.import_key("MIIEowIBAAKCAQEAu1SU1LfVLPHCozMxH2Mo4lgOEePzNm0tRgeLezV6ffAt")`,
+	} {
+		if got := snippet(line); !strings.HasPrefix(got, "[redacted") {
+			t.Errorf("snippet(%q) = %q, want redacted", line, got)
+		}
+	}
+	if got := snippet("k, _ := rsa.GenerateKey(rand.Reader, 2048)"); got != "k, _ := rsa.GenerateKey(rand.Reader, 2048)" {
+		t.Errorf("ordinary line changed: %q", got)
+	}
+}
+
+func TestSSHRSAEmptyModulusIsUnknown(t *testing.T) {
+	blob := append(sshStr([]byte("ssh-rsa")), sshStr([]byte{1, 0, 1})...)
+	blob = append(blob, sshStr(nil)...)
+	if a, detail := sshPublicKey(blob); a.Class != pqc.Unknown || detail != "unparsed ssh key" {
+		t.Errorf("got %v %q, want unknown / unparsed ssh key", a, detail)
+	}
+}
+
+func TestScanPEMLineNumbersAndCap(t *testing.T) {
+	data := []byte("x\n-----BEGIN JUNK\ny\n-----BEGIN JUNK\n")
+	_ = scanPEM("f", data) // malformed blocks: must terminate without output
+	lc := lineCounter{data: data, line: 1}
+	if got := lc.at(2); got != 2 {
+		t.Errorf("line at 2 = %d, want 2", got)
+	}
+	if got := lc.at(len(data) - 1); got != 4 {
+		t.Errorf("line at end = %d, want 4", got)
+	}
+	// Far more candidates than the cap: bounded work, no hang.
+	many := bytes.Repeat([]byte("-----BEGIN \n"), maxPEMBlocks*4)
+	if out := scanPEM("f", many); len(out) != 0 {
+		t.Errorf("got %d occurrences from junk", len(out))
+	}
+}

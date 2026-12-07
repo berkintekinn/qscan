@@ -61,6 +61,11 @@ func findings(r *tlsprobe.Result) []Finding {
 		add(Finding{"QS-KEX-001", High, "No post-quantum key exchange", evidence,
 			"Session keys come from classical (EC)DH only. An adversary who records this traffic now can decrypt it once a cryptographically relevant quantum computer exists (harvest now, decrypt later). NIST IR 8547 prioritises key establishment for exactly this reason.",
 			enableHybrid})
+	case r.PQSupported == tlsprobe.Yes:
+		add(Finding{"QS-SCAN-002", Info, "Post-quantum support confirmed, preference not measured",
+			"supports " + strings.Join(r.PQGroups, ", ") + "; the browser-like default handshake did not produce a usable answer",
+			"Whether real clients get PQ protection depends on the server's preference, which was not measured, so the score is withheld.",
+			"Rescan with a longer --timeout."})
 	default:
 		add(Finding{"QS-SCAN-002", Info, "Post-quantum support could not be determined", "PQ-only handshakes timed out or failed ambiguously",
 			"The score is withheld because the most important property was not measured.", "Rescan with a longer --timeout."})

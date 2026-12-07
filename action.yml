@@ -79,9 +79,10 @@ runs:
         [ -n "$FAIL_UNDER" ] && args+=(-fail-under "$FAIL_UNDER")
         [ -n "$WEIGHTS" ] && args+=(-weights "$WEIGHTS")
         [ -n "$BASELINE" ] && args+=(-baseline "$BASELINE")
-        read -r -a extra <<< "$TARGETS"
+        # -d "" reads all lines (newline-separated targets), not just the first.
+        read -r -d "" -a extra <<< "$TARGETS" || true
         set +e
-        "$RUNNER_TEMP/qscan" "${args[@]}" "${extra[@]}" > "$RUNNER_TEMP/tls.txt"
+        "$RUNNER_TEMP/qscan" "${args[@]}" -- "${extra[@]}" > "$RUNNER_TEMP/tls.txt"
         code=$?
         set -e
         { echo "## qscan TLS quantum readiness"; echo '```'; cat "$RUNNER_TEMP/tls.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

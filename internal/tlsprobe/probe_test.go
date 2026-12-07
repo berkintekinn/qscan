@@ -214,3 +214,85 @@ func TestErrTextHidesLocalAddress(t *testing.T) {
 		t.Errorf("errText = %q: must drop the local address and keep the remote one", got)
 	}
 }
+
+// A server that answers TCP but completes no handshake must not be scored:
+// its refusals say nothing about PQ or protocol versions.
+func TestProbeRejectsEverything(t *testing.T) {
+	addr := tlstest.Serve(t, &tls.Config{GetConfigForClient: func(*tls.ClientHelloInfo) (*tls.Config, error) {
+		return nil, errors.New("reject all")
+	}})
+	r := Probe(context.Background(), addr, Options{Timeout: 3 * time.Second})
+	if r.Reachable || r.Error == "" {
+		t.Fatalf("Reachable=%v Error=%q, want unreachable with error", r.Reachable, r.Error)
+	}
+	if r.PQSupported != Unknown || r.PQPreferred != Unknown || r.ClassicalAccepted != Unknown {
+		t.Errorf("PQ/classical = %s/%s/%s, want all unknown", r.PQSupported, r.PQPreferred, r.ClassicalAccepted)
+	}
+	for v, got := range r.Versions {
+		if got != Unknown {
+			t.Errorf("%s = %s, want unknown", v, got)
+		}
+	}
+}
+
+// Legacy servers offering only RSA key exchange must still be detected: Go's
+// default client suites no longer include those.
+func TestProbeLegacyRSAKeyExchange(t *testing.T) {
+	cert, pool := tlstest.Cert(t, tlstest.RSA2048)
+	addr := tlstest.Serve(t, &tls.Config{
+		Certificates: []tls.Certificate{cert},
+		MinVersion:   tls.VersionTLS10, MaxVersion: tls.VersionTLS12,
+		CipherSuites: []uint16{tls.TLS_RSA_WITH_AES_128_CBC_SHA},
+	})
+	r := Probe(context.Background(), addr, Options{Timeout: 3 * time.Second, RootCAs: pool})
+	for _, v := range []string{"TLS 1.0", "TLS 1.1", "TLS 1.2"} {
+		if r.Versions[v] != Yes {
+			t.Errorf("%s = %s, want yes", v, r.Versions[v])
+		}
+	}
+	if r.Versions["TLS 1.3"] != No {
+		t.Errorf("TLS 1.3 = %s, want no", r.Versions["TLS 1.3"])
+	}
+}
+
+// A connection dropped (no alert) only on PQ-only hellos looks like a middlebox,
+// not a server refusal: PQ support must stay unknown rather than become "no".
+func TestProbePQOnlyDropIsUnknown(t *testing.T) {
+	cert, pool := tlstest.Cert(t, tlstest.ECDSA256)
+	addr := tlstest.Serve(t, &tls.Config{
+		Certificates:     []tls.Certificate{cert},
+		CurvePreferences: []tls.CurveID{tls.X25519},
+		GetConfigForClient: func(h *tls.ClientHelloInfo) (*tls.Config, error) {
+			if len(h.SupportedCurves) == 1 && pqc.LookupGroup(h.SupportedCurves[0]).Class.QuantumSafe() {
+				_ = h.Conn.Close()
+				return nil, errors.New("dropped")
+			}
+			return nil, nil
+		},
+	})
+	r := Probe(context.Background(), addr, Options{Timeout: 3 * time.Second, RootCAs: pool})
+	if r.PQSupported != Unknown {
+		t.Errorf("PQSupported = %s, want unknown", r.PQSupported)
+	}
+	if r.PQPreferred != No {
+		t.Errorf("PQPreferred = %s, want no (default handshake chose classical)", r.PQPreferred)
+	}
+}
+
+func TestExplicitRefusal(t *testing.T) {
+	alert := &net.OpError{Op: "remote error", Err: errors.New("tls: handshake failure")}
+	for _, tc := range []struct {
+		err  error
+		want bool
+	}{
+		{nil, false},
+		{alert, true},
+		{errors.New("tls: server selected unsupported group"), true},
+		{io.EOF, false},
+		{&net.OpError{Op: "read", Err: syscall.ECONNRESET}, false},
+	} {
+		if got := explicitRefusal(tc.err); got != tc.want {
+			t.Errorf("explicitRefusal(%v) = %v, want %v", tc.err, got, tc.want)
+		}
+	}
+}

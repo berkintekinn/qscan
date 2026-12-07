@@ -38,13 +38,14 @@ func scanKeyMaterial(rel string, data []byte) []Occurrence {
 
 func scanPEM(rel string, data []byte) []Occurrence {
 	var out []Occurrence
+	lc := lineCounter{data: data, line: 1}
 	rest := data
-	for {
+	for range maxPEMBlocks {
 		start := bytes.Index(rest, []byte("-----BEGIN "))
 		if start < 0 {
 			return out
 		}
-		line := 1 + bytes.Count(data[:len(data)-len(rest)+start], []byte("\n"))
+		line := lc.at(len(data) - len(rest) + start)
 		block, next := pem.Decode(rest[start:])
 		if block == nil {
 			rest = rest[start+len("-----BEGIN "):] // malformed or truncated; keep looking
@@ -55,6 +56,24 @@ func scanPEM(rel string, data []byte) []Occurrence {
 			out = append(out, o)
 		}
 	}
+	return out // shortcut: candidates past maxPEMBlocks are ignored; raise it if real bundles hit it
+}
+
+// maxPEMBlocks bounds work on one file (a full CA bundle has a few hundred blocks).
+const maxPEMBlocks = 1024
+
+// lineCounter maps increasing byte offsets to 1-based line numbers in linear total time.
+type lineCounter struct {
+	data      []byte
+	pos, line int
+}
+
+func (c *lineCounter) at(off int) int {
+	if off > c.pos {
+		c.line += bytes.Count(c.data[c.pos:off], []byte("\n"))
+		c.pos = off
+	}
+	return c.line
 }
 
 func pemOccurrence(rel string, line int, b *pem.Block) (Occurrence, bool) {
@@ -200,6 +219,9 @@ func sshPublicKey(blob []byte) (algo, string) {
 	case t == "ssh-rsa":
 		_, rest = sshString(rest) // e
 		n, _ := sshString(rest)
+		if len(n) == 0 {
+			return algo{"unknown", "", pqc.Unknown}, "unparsed ssh key"
+		}
 		return algRSA, fmt.Sprintf("%d bits", new(big.Int).SetBytes(n).BitLen())
 	case t == "ssh-dss":
 		return algDSA, ""
@@ -219,13 +241,14 @@ var sshPubRe = regexp.MustCompile(`(?m)(?:^|\s)((?:ssh-rsa|ssh-dss|ssh-ed25519|e
 // scanSSHKeys finds OpenSSH public keys (authorized_keys, *.pub, known_hosts, embedded strings).
 func scanSSHKeys(rel string, data []byte) []Occurrence {
 	var out []Occurrence
+	lc := lineCounter{data: data, line: 1}
 	for _, m := range sshPubRe.FindAllSubmatchIndex(data, -1) {
 		blob, err := base64.StdEncoding.DecodeString(string(data[m[4]:m[5]]))
 		if err != nil {
 			continue
 		}
 		a, detail := sshPublicKey(blob)
-		line := 1 + bytes.Count(data[:m[2]], []byte("\n"))
+		line := lc.at(m[2])
 		out = append(out, keyOcc(Occurrence{File: rel, Line: line, Kind: KindPublicKey, Rule: "ssh-public-key", Confidence: "high"}, a, detail))
 	}
 	return out

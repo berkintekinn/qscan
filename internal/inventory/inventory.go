@@ -11,6 +11,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -171,7 +172,7 @@ func scanSource(rel, lang string, data []byte) []Occurrence {
 			for _, m := range r.Re.FindAllStringSubmatch(line, -1) {
 				for _, a := range resolve(r, m) {
 					o := Occurrence{File: rel, Line: n, Kind: KindSource, Language: lang, Algorithm: a.Name, Primitive: a.Primitive,
-						Class: a.Class, Rule: r.ID, Confidence: "medium", Snippet: truncate(trimmed, 160)}
+						Class: a.Class, Rule: r.ID, Confidence: "medium", Snippet: snippet(trimmed)}
 					if r.Detail != nil {
 						o.Detail = r.Detail(m)
 					}
@@ -214,6 +215,18 @@ func resolve(r rule, m []string) []algo {
 		}
 	}
 	return out
+}
+
+// keyMaterialRe matches long base64 runs: inline keys, certificates or secrets.
+var keyMaterialRe = regexp.MustCompile(`[A-Za-z0-9+/=]{40,}`)
+
+// snippet shortens a source line for the report and withholds it when it may
+// carry key material, so the inventory never republishes secrets.
+func snippet(line string) string {
+	if strings.Contains(line, "-----BEGIN") || keyMaterialRe.MatchString(line) {
+		return "[redacted: possible key material]"
+	}
+	return truncate(line, 160)
 }
 
 func truncate(s string, n int) string {

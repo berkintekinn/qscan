@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -138,5 +139,13 @@ func TestLoad(t *testing.T) {
 	}
 	if _, err := Load(p); err == nil {
 		t.Error("all-zero weights must be rejected")
+	}
+}
+
+// Supported-but-unmeasured preference must not be reported as "support unknown".
+func TestSupportedPreferenceUnknownWording(t *testing.T) {
+	a := Default().Assess(result(func(r *tlsprobe.Result) { r.PQPreferred = "unknown" }))
+	if f := a.Findings[0]; !strings.Contains(f.Title, "support confirmed") || !strings.Contains(f.Evidence, "X25519MLKEM768") {
+		t.Errorf("got %q / %q", f.Title, f.Evidence)
 	}
 }
