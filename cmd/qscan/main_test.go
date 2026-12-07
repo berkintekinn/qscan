@@ -66,3 +66,33 @@ func TestUsageErrors(t *testing.T) {
 		t.Errorf("no args: exit %d, want 2", code)
 	}
 }
+
+func TestRepo(t *testing.T) {
+	dir := t.TempDir()
+	src := `package x
+
+import (
+	"crypto/rand"
+	"crypto/rsa"
+)
+
+func K() { rsa.GenerateKey(rand.Reader, 2048) }
+`
+	if err := os.WriteFile(filepath.Join(dir, "k.go"), []byte(src), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, _ := cli(t, "repo", dir)
+	if code != 0 || !strings.Contains(stdout, "k.go:8") || !strings.Contains(stdout, "1 quantum-vulnerable") {
+		t.Errorf("text output: exit %d\n%s", code, stdout)
+	}
+	cbom := filepath.Join(dir, "cbom.json")
+	if code, _, stderr := cli(t, "repo", "-format", "cbom", "-o", cbom, dir); code != 0 {
+		t.Fatalf("cbom: exit %d %s", code, stderr)
+	}
+	if b, _ := os.ReadFile(cbom); !strings.Contains(string(b), `"specVersion": "1.6"`) {
+		t.Error("cbom output is not CycloneDX 1.6")
+	}
+	if code, _, _ := cli(t, "repo", "-fail-on-classical", dir); code != 3 {
+		t.Errorf("--fail-on-classical: exit %d, want 3", code)
+	}
+}

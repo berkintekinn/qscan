@@ -22,11 +22,12 @@ Usage:
   qscan tls  [flags] <host[:port]>...          probe endpoints and print every handshake
   qscan scan [flags] [-i list.txt] [targets...] batch scan, score, write HTML/JSON/CSV reports
   qscan diff <old.json> <new.json>             compare two scan reports
+  qscan repo [flags] <path>                    crypto inventory of a code repository (text/JSON/CBOM)
   qscan version
 
 Run "qscan <command> -h" for flags.
 
-Exit codes: 0 ok, 1 error, 3 score below --fail-under.
+Exit codes: 0 ok, 1 error, 3 policy failure (--fail-under, --fail-on-classical).
 
 Only scan systems you own or are authorized to test. qscan performs ordinary
 TLS handshakes, but repeated probing can still be noticed or rate limited.
@@ -51,6 +52,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		err = cmdScan(ctx, args[1:], stdout, stderr)
 	case "diff":
 		err = cmdDiff(args[1:], stdout)
+	case "repo":
+		err = cmdRepo(args[1:], stdout, stderr)
 	case "version":
 		fmt.Fprintln(stdout, "qscan", version())
 		return 0
@@ -61,8 +64,9 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		err = fmt.Errorf("unknown command %q", args[0])
 	}
 	var below errBelowThreshold
+	var classical errClassicalFound
 	switch {
-	case errors.As(err, &below):
+	case errors.As(err, &below), errors.As(err, &classical):
 		fmt.Fprintln(stderr, "qscan:", err)
 		return 3
 	case errors.Is(err, flag.ErrHelp):
