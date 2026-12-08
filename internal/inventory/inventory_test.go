@@ -158,7 +158,7 @@ func TestScanFindsAssets(t *testing.T) {
 		{"requirements.txt", 1, "RSA, ECDSA, ECDH, DH, DSA, Ed25519, X25519", KindDependency, "pypi:cryptography"},
 		{"requirements.txt", 2, "SSH RSA, ECDSA, Ed25519, DSA, DH/ECDH key exchange", KindDependency, "pypi:paramiko"},
 		{"package.json", 5, "ML-KEM, ML-DSA, SLH-DSA", KindDependency, "npm:@noble/post-quantum"},
-		{"pom.xml", 5, "BouncyCastle: RSA, EC, DH, DSA, ML-KEM, ML-DSA, SLH-DSA", KindDependency, "maven:bcprov"},
+		{"pom.xml", 8, "BouncyCastle: RSA, EC, DH, DSA, ML-KEM, ML-DSA, SLH-DSA", KindDependency, "maven:bcprov"},
 		// Certificates and keys (metadata only)
 		{"certs/server.pem", 2, "ECDSA", KindCertificate, "P-256"},
 		{"certs/server.der", 1, "ECDSA", KindCertificate, "P-256"},
@@ -330,5 +330,72 @@ func TestScanPEMLineNumbersAndCap(t *testing.T) {
 	many := bytes.Repeat([]byte("-----BEGIN \n"), maxPEMBlocks*4)
 	if out := scanPEM("f", many); len(out) != 0 {
 		t.Errorf("got %d occurrences from junk", len(out))
+	}
+}
+
+func TestDependencyVersions(t *testing.T) {
+	res := scanFixture(t)
+	want := map[string][2]string{ // detail -> package, version
+		"go:github.com/golang-jwt/jwt": {"github.com/golang-jwt/jwt/v5", "v5.2.1"},
+		"pypi:cryptography":            {"cryptography", "43.0.1"},
+		"pypi:paramiko":                {"paramiko", ""},                            // ">=3.4" is a range, not a version
+		"npm:@noble/post-quantum":      {"@noble/post-quantum", "0.2.1"},            // from package-lock.json, not "^0.2.0"
+		"maven:bcprov":                 {"org.bouncycastle:bcprov-jdk18on", "1.80"}, // ${bc.version} resolved
+	}
+	for _, o := range res.Occurrences {
+		if w, ok := want[o.Detail]; ok {
+			if o.Package != w[0] || o.Version != w[1] {
+				t.Errorf("%s: got %q@%q, want %q@%q", o.Detail, o.Package, o.Version, w[0], w[1])
+			}
+			delete(want, o.Detail)
+		}
+	}
+	for d := range want {
+		t.Errorf("dependency %s not found", d)
+	}
+}
+
+func TestPurl(t *testing.T) {
+	for _, tc := range []struct{ eco, name, version, want string }{
+		{"maven", "org.bouncycastle:bcprov-jdk18on", "1.80", "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.80"},
+		{"maven", ":bcprov-jdk18on", "", ""},
+		{"npm", "@noble/post-quantum", "0.2.1", "pkg:npm/%40noble/post-quantum@0.2.1"},
+		{"pypi", "Py_YAML", "", "pkg:pypi/py-yaml"},
+		{"go", "github.com/golang-jwt/jwt/v5", "v5.2.1", "pkg:golang/github.com/golang-jwt/jwt/v5@v5.2.1"},
+	} {
+		if got := purl(tc.eco, tc.name, tc.version); got != tc.want {
+			t.Errorf("purl(%s, %s, %s) = %q, want %q", tc.eco, tc.name, tc.version, got, tc.want)
+		}
+	}
+}
+
+func TestParseTOMLPackages(t *testing.T) {
+	lock := []byte(`version = 4
+
+[[package]]
+name = "ring"
+version = "0.17.8"
+
+[[package]]
+name = "rand"
+version = "0.8.5"
+
+[[package]]
+name = "rand"
+version = "0.9.0"
+
+[metadata]
+name = "not-a-package"
+version = "1"
+`)
+	got := parseTOMLPackages(lock)
+	if got["ring"] != "0.17.8" {
+		t.Errorf("ring = %q", got["ring"])
+	}
+	if _, ok := got["rand"]; ok {
+		t.Error("rand is locked at two versions and must be left out")
+	}
+	if _, ok := got["not-a-package"]; ok {
+		t.Error("non-package tables must be ignored")
 	}
 }

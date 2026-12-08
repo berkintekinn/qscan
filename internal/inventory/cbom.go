@@ -91,9 +91,12 @@ func (r *Result) WriteCBOM(w io.Writer, toolVersion string) error {
 			})
 		case KindDependency:
 			eco, name, _ := strings.Cut(o.Detail, ":")
+			if o.Package != "" {
+				name = o.Package
+			}
 			c := cdx.Component{Type: cdx.ComponentTypeLibrary, BOMRef: "lib/" + slug(o.Detail) + "@" + slug(o.File), Name: name,
-				Description: "Provides: " + o.Algorithm, Properties: classProps(o.Class)}
-			if p := purl(eco, name); p != "" {
+				Version: o.Version, Description: "Provides: " + o.Algorithm, Properties: classProps(o.Class)}
+			if p := purl(eco, name, o.Version); p != "" {
 				c.PackageURL = p
 			}
 			line := o.Line
@@ -174,18 +177,32 @@ func classProps(c pqc.Class) *[]cdx.Property {
 	return &[]cdx.Property{{Name: "qscan:quantum-class", Value: string(c)}}
 }
 
-func purl(eco, name string) string {
+// purl builds a package URL (github.com/package-url/purl-spec). The version is
+// omitted when unknown rather than guessed.
+func purl(eco, name, version string) string {
+	var p string
 	switch eco {
 	case "go":
-		return "pkg:golang/" + name
+		p = "pkg:golang/" + name
 	case "pypi":
-		return "pkg:pypi/" + name
+		p = "pkg:pypi/" + pypiName(name)
 	case "npm":
-		return "pkg:npm/" + strings.ReplaceAll(name, "@", "%40")
+		p = "pkg:npm/" + strings.ReplaceAll(name, "@", "%40")
 	case "cargo":
-		return "pkg:cargo/" + name
+		p = "pkg:cargo/" + name
+	case "maven":
+		g, a, ok := strings.Cut(name, ":")
+		if !ok || g == "" {
+			return "" // groupId inherited or unknown
+		}
+		p = "pkg:maven/" + g + "/" + a
+	default:
+		return ""
 	}
-	return "" // Maven needs a groupId, which the manifest line alone does not give
+	if version != "" {
+		p += "@" + version
+	}
+	return p
 }
 
 var nonSlug = regexp.MustCompile(`[^a-zA-Z0-9.]+`)

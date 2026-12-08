@@ -85,7 +85,11 @@ func writeInventoryText(w io.Writer, res *inventory.Result) error {
 		if o.Subject != "" {
 			ev = o.Subject + ", signed " + o.SigAlg
 		}
-		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", loc, o.Kind, o.Algorithm, orDash(o.Detail), o.Class, o.Confidence, ev)
+		detail := o.Detail
+		if o.Version != "" {
+			detail += "@" + o.Version
+		}
+		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", loc, o.Kind, o.Algorithm, orDash(detail), o.Class, o.Confidence, ev)
 	}
 	return tw.Flush()
 }

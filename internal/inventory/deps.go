@@ -76,62 +76,162 @@ var libs = map[string]map[string]lib{
 	},
 }
 
+// dep is one declared dependency: Name as the ecosystem spells it (Maven:
+// "groupId:artifactId") and Version only when it is exact, never a range.
+type dep struct {
+	name, version string
+	line          int
+}
+
 var (
-	goModRe    = regexp.MustCompile(`^\s*(?:require\s+)?([a-z0-9.\-]+\.[a-z]+/[\w.\-/]+?)(?:/v\d+)?\s+v\d`)
-	pyReqRe    = regexp.MustCompile(`^\s*([A-Za-z0-9][A-Za-z0-9_.\-]*)\s*(?:\[[^\]]*\])?\s*(?:[<>=!~;@].*)?$`)
-	pyQuotedRe = regexp.MustCompile(`["']([A-Za-z0-9][A-Za-z0-9_.\-]*)\s*(?:\[[^\]]*\])?\s*(?:[<>=!~;][^"']*)?["']`)
+	goModRe    = regexp.MustCompile(`^\s*(?:require\s+)?([a-z0-9.\-]+\.[a-z]+/[\w.\-/]+)\s+(v\d[\w.\-+]*)`)
+	pyReqRe    = regexp.MustCompile(`^\s*([A-Za-z0-9][A-Za-z0-9_.\-]*)\s*(?:\[[^\]]*\])?\s*((?:[<>=!~;@].*)?)$`)
+	pyQuotedRe = regexp.MustCompile(`["']([A-Za-z0-9][A-Za-z0-9_.\-]*)\s*(?:\[[^\]]*\])?\s*((?:[<>=!~;][^"']*)?)["']`)
+	pyPinRe    = regexp.MustCompile(`^==\s*([A-Za-z0-9.+!\-]+)\s*(?:;.*)?$`) // PEP 440 exact pin only
 	tomlKeyRe  = regexp.MustCompile(`^\s*([A-Za-z0-9][A-Za-z0-9_.\-]*)\s*=`)
-	npmRe      = regexp.MustCompile(`"(@?[a-z0-9][\w.\-]*(?:/[\w.\-]+)?)"\s*:\s*"`)
-	mavenRe    = regexp.MustCompile(`<artifactId>\s*([\w.\-]+)\s*</artifactId>`)
-	gradleRe   = regexp.MustCompile(`["'][\w.\-]+:([\w.\-]+)(?::[^"']*)?["']`)
+	npmRe      = regexp.MustCompile(`"(@?[a-z0-9][\w.\-]*(?:/[\w.\-]+)?)"\s*:\s*"([^"]*)"`)
+	semverRe   = regexp.MustCompile(`^=?v?(\d+\.\d+\.\d+(?:[-+][\w.\-+]*)?)$`) // exact npm version, not a range
+	gradleRe   = regexp.MustCompile(`["']([\w.\-]+):([\w.\-]+)(?::([\w.\-+]+))?(?:@\w+)?["']`)
+	pomDepRe   = regexp.MustCompile(`(?s)<dependency>.*?</dependency>`)
+	pomPropRe  = regexp.MustCompile(`(?s)<properties>(.*?)</properties>`)
+	xmlElemRe  = regexp.MustCompile(`<([\w.\-]+)>\s*([^<]*?)\s*</([\w.\-]+)>`)
+	mavenVarRe = regexp.MustCompile(`^\$\{([\w.\-]+)\}$`)
 )
 
-// scanManifest returns dependency occurrences for a known manifest file, else nil.
-func scanManifest(rel string, data []byte) []Occurrence {
-	base := strings.ToLower(path.Base(rel))
-	var eco string
-	var extract func(line string) []string
-	one := func(re *regexp.Regexp) func(string) []string {
-		return func(l string) []string {
-			var out []string
+// manifestDeps extracts dependencies from a known manifest, with eco set; eco is "" otherwise.
+func manifestDeps(base string, data []byte) (eco string, deps []dep) {
+	perLine := func(f func(string) []dep) []dep {
+		var out []dep
+		sc := bufio.NewScanner(bytes.NewReader(data))
+		sc.Buffer(make([]byte, 64*1024), maxFileSize)
+		for n := 1; sc.Scan(); n++ {
+			for _, d := range f(sc.Text()) {
+				d.line = n
+				out = append(out, d)
+			}
+		}
+		return out
+	}
+	py := func(re *regexp.Regexp) func(string) []dep {
+		return func(l string) []dep {
+			var out []dep
 			for _, m := range re.FindAllStringSubmatch(l, -1) {
-				out = append(out, m[1])
+				d := dep{name: m[1]}
+				if p := pyPinRe.FindStringSubmatch(strings.TrimSpace(m[2])); p != nil {
+					d.version = p[1]
+				}
+				out = append(out, d)
 			}
 			return out
 		}
 	}
 	switch {
 	case base == "go.mod":
-		eco, extract = "go", one(goModRe)
+		return "go", perLine(func(l string) []dep {
+			if m := goModRe.FindStringSubmatch(l); m != nil {
+				return []dep{{name: m[1], version: m[2]}}
+			}
+			return nil
+		})
 	case strings.HasPrefix(base, "requirements") && strings.HasSuffix(base, ".txt"):
-		eco, extract = "pypi", one(pyReqRe)
+		return "pypi", perLine(py(pyReqRe))
 	case base == "pyproject.toml" || base == "setup.py" || base == "setup.cfg" || base == "pipfile":
-		eco, extract = "pypi", func(l string) []string { return append(one(pyQuotedRe)(l), one(tomlKeyRe)(l)...) }
+		return "pypi", perLine(func(l string) []dep {
+			out := py(pyQuotedRe)(l)
+			if m := tomlKeyRe.FindStringSubmatch(l); m != nil {
+				out = append(out, dep{name: m[1]})
+			}
+			return out
+		})
 	case base == "package.json":
-		eco, extract = "npm", one(npmRe)
+		return "npm", perLine(func(l string) []dep {
+			var out []dep
+			for _, m := range npmRe.FindAllStringSubmatch(l, -1) {
+				d := dep{name: m[1]}
+				if v := semverRe.FindStringSubmatch(m[2]); v != nil {
+					d.version = v[1]
+				}
+				out = append(out, d)
+			}
+			return out
+		})
 	case base == "pom.xml":
-		eco, extract = "maven", one(mavenRe)
+		return "maven", pomDeps(data)
 	case base == "build.gradle" || base == "build.gradle.kts":
-		eco, extract = "maven", one(gradleRe)
+		return "maven", perLine(func(l string) []dep {
+			var out []dep
+			for _, m := range gradleRe.FindAllStringSubmatch(l, -1) {
+				out = append(out, dep{name: m[1] + ":" + m[2], version: m[3]})
+			}
+			return out
+		})
 	case base == "cargo.toml":
-		eco, extract = "cargo", one(tomlKeyRe)
-	default:
+		// Cargo.toml holds requirements ("1.2" means ^1.2), so versions come from Cargo.lock.
+		return "cargo", perLine(func(l string) []dep {
+			if m := tomlKeyRe.FindStringSubmatch(l); m != nil {
+				return []dep{{name: m[1]}}
+			}
+			return nil
+		})
+	}
+	return "", nil
+}
+
+// pomDeps reads <dependency> blocks, resolving ${property} versions from <properties>.
+func pomDeps(data []byte) []dep {
+	props := map[string]string{}
+	if m := pomPropRe.FindSubmatch(data); m != nil {
+		for _, e := range xmlElemRe.FindAllSubmatch(m[1], -1) {
+			if string(e[1]) == string(e[3]) {
+				props[string(e[1])] = string(e[2])
+			}
+		}
+	}
+	lc := lineCounter{data: data, line: 1}
+	var out []dep
+	for _, loc := range pomDepRe.FindAllIndex(data, -1) {
+		f := map[string]string{}
+		for _, e := range xmlElemRe.FindAllSubmatch(data[loc[0]:loc[1]], -1) {
+			f[string(e[1])] = string(e[2])
+		}
+		if f["artifactId"] == "" {
+			continue
+		}
+		v := f["version"]
+		if m := mavenVarRe.FindStringSubmatch(v); m != nil {
+			v = props[m[1]] // unresolved (parent POM, BOM import) stays empty
+		}
+		if strings.ContainsAny(v, "[]()$,") {
+			v = "" // a range or an unresolved expression is not a version
+		}
+		at := loc[0] + bytes.Index(data[loc[0]:loc[1]], []byte("<artifactId>"))
+		out = append(out, dep{name: f["groupId"] + ":" + f["artifactId"], version: v, line: lc.at(at)})
+	}
+	return out
+}
+
+// scanManifest returns dependency occurrences for a known manifest file, else nil.
+func scanManifest(rel string, data []byte) []Occurrence {
+	eco, deps := manifestDeps(strings.ToLower(path.Base(rel)), data)
+	if eco == "" {
 		return nil
 	}
+	lines := strings.Split(string(data), "\n")
 	var out []Occurrence
 	seen := map[string]bool{}
-	sc := bufio.NewScanner(bytes.NewReader(data))
-	sc.Buffer(make([]byte, 64*1024), maxFileSize)
-	for n := 1; sc.Scan(); n++ {
-		for _, name := range extract(sc.Text()) {
-			key, l, ok := lookupLib(eco, name)
-			if !ok || seen[key] {
-				continue
-			}
-			seen[key] = true
-			out = append(out, Occurrence{File: rel, Line: n, Kind: KindDependency, Algorithm: l.Provides, Class: l.Class,
-				Detail: eco + ":" + key, Rule: "dependency-" + eco, Confidence: "low", Snippet: truncate(strings.TrimSpace(sc.Text()), 160)})
+	for _, d := range deps {
+		lookup := d.name
+		if eco == "maven" {
+			_, lookup, _ = strings.Cut(d.name, ":")
 		}
+		key, l, ok := lookupLib(eco, lookup)
+		if !ok || seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, Occurrence{File: rel, Line: d.line, Kind: KindDependency, Algorithm: l.Provides, Class: l.Class,
+			Detail: eco + ":" + key, Package: d.name, Version: d.version, Rule: "dependency-" + eco, Confidence: "low",
+			Snippet: snippet(strings.TrimSpace(lines[d.line-1]))})
 	}
 	return out
 }

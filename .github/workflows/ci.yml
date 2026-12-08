@@ -24,6 +24,9 @@ jobs:
       - name: Test (race detector on Linux)
         if: runner.os == 'Linux'
         run: go test -race -count=1 ./...
+      - name: Symlink escape test must run (not skip) on Linux
+        if: runner.os == 'Linux'
+        run: go test -count=1 -v -run TestScanDoesNotFollowSymlinksOutsideRoot ./internal/inventory/ | tee /dev/stderr | grep -q -- '--- PASS'
       - name: Test
         if: runner.os != 'Linux'
         run: go test -count=1 ./...

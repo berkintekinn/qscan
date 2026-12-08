@@ -54,7 +54,8 @@ runs:
     - uses: actions/setup-go@v6
       with:
         go-version-file: ${{ github.action_path }}/go.mod
-        cache-dependency-path: ${{ github.action_path }}/go.sum
+        # Three small dependencies: no cache. A relative action_path (uses: ./) breaks setup-go's cache glob.
+        cache: false
 
     - name: Build qscan
       shell: bash

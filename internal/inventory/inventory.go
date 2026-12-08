@@ -38,6 +38,8 @@ type Occurrence struct {
 	Algorithm  string    `json:"algorithm"`           // RSA, ECDSA, ML-KEM, ...; "unknown" if not determinable
 	Primitive  Primitive `json:"primitive,omitempty"` // CycloneDX primitive
 	Detail     string    `json:"detail,omitempty"`    // key size, curve, parameter set, library name
+	Package    string    `json:"package,omitempty"`   // dependencies: name as declared (Maven: groupId:artifactId)
+	Version    string    `json:"version,omitempty"`   // dependencies: exact version (pin or lockfile), never a range
 	Class      pqc.Class `json:"class"`
 	Rule       string    `json:"rule"`
 	Confidence string    `json:"confidence"` // high: parsed; medium: API call; low: import or dependency only
@@ -89,6 +91,7 @@ func Scan(root string) (*Result, error) {
 	}
 	defer func() { _ = r.Close() }()
 	fsys := r.FS()
+	locks := lockVersions{}
 	err = fs.WalkDir(fsys, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -103,7 +106,17 @@ func Scan(root string) (*Result, error) {
 			return nil // symlinks and devices are not followed
 		}
 		info, err := d.Info()
-		if err != nil || info.Size() > maxFileSize || info.Size() == 0 {
+		if err != nil || info.Size() == 0 {
+			return nil
+		}
+		if eco, ok := lockFiles[strings.ToLower(d.Name())]; ok && info.Size() <= maxLockSize {
+			data, err := fs.ReadFile(fsys, path)
+			if err != nil {
+				return err
+			}
+			locks.add(path, eco, data)
+		}
+		if info.Size() > maxFileSize {
 			return nil
 		}
 		data, err := fs.ReadFile(fsys, path)
@@ -117,6 +130,7 @@ func Scan(root string) (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
+	locks.resolve(res.Occurrences)
 	slices.SortFunc(res.Occurrences, func(a, b Occurrence) int {
 		return cmp.Or(cmp.Compare(a.File, b.File), cmp.Compare(a.Line, b.Line), cmp.Compare(a.Algorithm, b.Algorithm))
 	})
