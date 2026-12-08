@@ -5,13 +5,35 @@ usage:
     qscan repo ./my-service > repo.txt
     python docs/make_demo.py tls.txt repo.txt docs/demo.gif
 
-Needs Pillow and the Consolas font (Windows); change FONT elsewhere.
+Needs Pillow and a monospace TrueType font. The first one found among
+FONT_CANDIDATES is used; set QSCAN_DEMO_FONT=/path/to/font.ttf to choose another.
 """
+import os
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
+FONT_CANDIDATES = [
+    "C:/Windows/Fonts/consola.ttf",  # Windows
+    "/System/Library/Fonts/Menlo.ttc",  # macOS
+    "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",  # Debian, Ubuntu
+    "/usr/share/fonts/dejavu-sans-mono-fonts/DejaVuSansMono.ttf",  # Fedora
+    "DejaVuSansMono.ttf",  # anywhere Pillow can resolve it by name
+]
+
+
+def load_font(size):
+    for path in [os.environ.get("QSCAN_DEMO_FONT")] + FONT_CANDIDATES:
+        if not path:
+            continue
+        try:
+            return ImageFont.truetype(path, size)
+        except OSError:
+            continue
+    sys.exit("no monospace font found; set QSCAN_DEMO_FONT to a .ttf file")
+
+
 tls_txt, repo_txt, out = sys.argv[1:4]
-FONT = ImageFont.truetype("C:/Windows/Fonts/consola.ttf", 14)
+FONT = load_font(14)
 W, H, LH, PAD, COLS = 1440, 620, 18, 16, 182
 BG, FG, DIM, PROMPT = (17, 19, 23), (220, 222, 226), (130, 136, 146), (110, 170, 255)
 GREEN, RED, YELLOW = (95, 200, 120), (240, 100, 95), (230, 190, 80)

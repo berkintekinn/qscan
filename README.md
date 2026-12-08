@@ -276,21 +276,26 @@ the same list from a GitHub-hosted runner (Azure West US 3) and diffs it
 against the report above ([`examples/vantage-us-west`](examples/vantage-us-west)).
 Two hosts differ:
 
-- **www.halkbank.com.tr** negotiates X25519MLKEM768 from Turkey but
-  secp256r1 from the US, with no PQ group at all. The certificate is the same,
-  so a different TLS terminator answers by region.
+- **www.halkbank.com.tr** negotiated secp256r1, with no PQ group at all, in
+  that US scan, while every scan from Turkey got X25519MLKEM768 with the same
+  certificate. It was not a stable regional difference: three repeated probes
+  from a runner about an hour later (`targets` input of the workflow) and three
+  from Turkey all got X25519MLKEM768 at the same address, 91.209.205.150. The
+  one classical answer came from a backend or configuration state that did not
+  persist; its cause is unknown.
 - **www.tcmb.gov.tr** times out from the Turkish vantage point but answers
   from the US (classical X25519).
 
-From the US the totals are 50 of 80 sites preferring PQ (mean 67.8, grade C).
-Per-host conclusions need a scan from where the users actually are.
+From the US the totals were 50 of 80 sites preferring PQ (mean 67.8, grade C).
+A single scan is a snapshot: repeat it, and scan from where the users are,
+before drawing conclusions about one host.
 
 ## Limitations
 
-- **Vantage points.** CDNs and load balancers answer differently by region,
-  by edge node and over time (see Halkbank above). The sample covers two
-  regions; rescan from where your users are before drawing conclusions about
-  a single host.
+- **Vantage points and time.** CDNs and load balancers can answer
+  differently by region, by edge node and over time (see Halkbank above). The
+  sample covers two regions; repeat a scan, from where your users are, before
+  drawing conclusions about a single host.
 - **Go's ClientHello.** Preference is measured with the key shares Go sends
   by default (X25519MLKEM768 and X25519). A server might choose differently
   for clients that offer other key shares.

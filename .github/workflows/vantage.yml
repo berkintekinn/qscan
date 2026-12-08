@@ -35,6 +35,7 @@ jobs:
           REPEAT: ${{ inputs.repeat }}
         run: |
           read -r -d "" -a hosts <<< "$TARGETS" || true
+          echo "runner region: $(curl -s --max-time 3 -H Metadata:true 'http://169.254.169.254/metadata/instance/compute/location?api-version=2021-02-01&format=text' || echo unknown)" | tee -a "$GITHUB_STEP_SUMMARY"
           for i in $(seq 1 "$REPEAT"); do
             for h in "${hosts[@]}"; do
               echo "== run $i: $h resolves to $(getent ahostsv4 "$h" | awk '{print $1}' | sort -u | xargs)"
