@@ -321,3 +321,50 @@ func TestExplicitRefusal(t *testing.T) {
 		}
 	}
 }
+
+func TestProbeStartTLS(t *testing.T) {
+	for _, proto := range []string{"smtp", "imap", "pop3"} {
+		t.Run(proto, func(t *testing.T) {
+			cert, pool := tlstest.Cert(t, tlstest.ECDSA256)
+			addr := tlstest.ServeStartTLS(t, &tls.Config{Certificates: []tls.Certificate{cert}}, proto, true)
+			r := Probe(context.Background(), proto+"://"+addr, Options{Timeout: 3 * time.Second, RootCAs: pool})
+			if r.StartTLS != proto || !r.Reachable {
+				t.Fatalf("StartTLS=%q Reachable=%v Error=%q", r.StartTLS, r.Reachable, r.Error)
+			}
+			if r.PQPreferred != Yes || r.Group != "X25519MLKEM768" {
+				t.Errorf("PQPreferred=%s Group=%s, want yes X25519MLKEM768", r.PQPreferred, r.Group)
+			}
+			if r.Leaf() == nil || r.ChainVerified != Yes {
+				t.Errorf("chain not recorded/verified: %+v", r.ChainVerified)
+			}
+		})
+	}
+}
+
+// A server that does not offer STARTTLS tells us nothing about its TLS.
+func TestProbeStartTLSNotOffered(t *testing.T) {
+	for _, proto := range []string{"smtp", "imap", "pop3"} {
+		addr := tlstest.ServeStartTLS(t, &tls.Config{}, proto, false)
+		r := Probe(context.Background(), proto+"://"+addr, Options{Timeout: 3 * time.Second})
+		if r.Reachable || r.PQSupported != Unknown || !strings.Contains(r.Error, "starttls") {
+			t.Errorf("%s: Reachable=%v PQSupported=%s Error=%q", proto, r.Reachable, r.PQSupported, r.Error)
+		}
+	}
+}
+
+func TestParseTargetSchemes(t *testing.T) {
+	for _, tc := range []struct{ in, addr, proto string }{
+		{"smtp://mail.example.com", "mail.example.com:25", "smtp"},
+		{"submission://mail.example.com", "mail.example.com:587", "smtp"},
+		{"imaps://mail.example.com", "mail.example.com:993", ""},
+		{"POP3://mail.example.com:1110", "mail.example.com:1110", "pop3"},
+	} {
+		_, addr, proto, err := parseTarget(tc.in)
+		if err != nil || addr != tc.addr || proto != tc.proto {
+			t.Errorf("parseTarget(%q) = %q %q %v", tc.in, addr, proto, err)
+		}
+	}
+	if _, _, _, err := parseTarget("ftp://example.com"); err == nil {
+		t.Error("unknown scheme should fail")
+	}
+}

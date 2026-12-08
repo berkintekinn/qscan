@@ -75,6 +75,7 @@ type Result struct {
 	Target    string    `json:"target"`
 	Address   string    `json:"address"`
 	ScannedAt time.Time `json:"scanned_at"`
+	StartTLS  string    `json:"starttls,omitempty"` // smtp, imap or pop3 when TLS follows a plaintext upgrade
 	Reachable bool      `json:"reachable"`
 	Error     string    `json:"error,omitempty"`
 
@@ -107,30 +108,42 @@ func (r *Result) Leaf() *CertInfo {
 	return &r.Chain[0]
 }
 
-// ParseTarget turns "example.com", "example.com:8443" or "https://example.com/x"
-// into a host (for SNI and verification) and a dialable host:port address.
+// ParseTarget turns "example.com", "example.com:8443", "https://example.com/x"
+// or "smtp://mail.example.com" into a host (for SNI and verification) and a
+// dialable host:port address. The scheme picks the default port.
 func ParseTarget(target string) (host, addr string, err error) {
+	host, addr, _, err = parseTarget(target)
+	return host, addr, err
+}
+
+// parseTarget is ParseTarget plus the STARTTLS dialect implied by the scheme.
+func parseTarget(target string) (host, addr, starttls string, err error) {
 	t := strings.TrimSpace(target)
 	if t == "" {
-		return "", "", errors.New("empty target")
+		return "", "", "", errors.New("empty target")
 	}
+	sc := schemes["https"]
 	if strings.Contains(t, "://") {
 		u, err := url.Parse(t)
 		if err != nil {
-			return "", "", fmt.Errorf("invalid target %q: %w", target, err)
+			return "", "", "", fmt.Errorf("invalid target %q: %w", target, err)
+		}
+		var ok bool
+		if sc, ok = schemes[strings.ToLower(u.Scheme)]; !ok {
+			return "", "", "", fmt.Errorf("unsupported scheme %q in target %q", u.Scheme, target)
 		}
 		t = u.Host
 	}
 	t = strings.TrimSuffix(t, "/")
 	host, port, err := net.SplitHostPort(t)
 	if err != nil {
-		// No port given (or bare IPv6): default to 443.
-		host, port = strings.Trim(t, "[]"), "443"
+		// No port given (or bare IPv6): use the scheme's default.
+		host, port = strings.Trim(t, "[]"), sc.port
 	}
 	if host == "" || strings.ContainsAny(host, " /") {
-		return "", "", fmt.Errorf("invalid target %q", target)
+		return "", "", "", fmt.Errorf("invalid target %q", target)
 	}
-	return host, net.JoinHostPort(host, port), nil
+	return host, net.JoinHostPort(host, port), sc.starttls, nil
 }
 
 var versionNames = map[uint16]string{
@@ -152,13 +165,13 @@ func Probe(ctx context.Context, target string, opts Options) *Result {
 		PQGroups: []string{},
 		Versions: map[string]Tri{"TLS 1.0": Unknown, "TLS 1.1": Unknown, "TLS 1.2": Unknown, "TLS 1.3": Unknown},
 	}
-	host, addr, err := ParseTarget(target)
+	host, addr, proto, err := parseTarget(target)
 	if err != nil {
 		r.Error = err.Error()
 		return r
 	}
-	r.Address = addr
-	p := prober{host: host, addr: addr, opts: opts}
+	r.Address, r.StartTLS = addr, proto
+	p := prober{host: host, addr: addr, starttls: proto, opts: opts}
 
 	// 1. Browser-like default: Go's default groups offer hybrid PQ and classical key shares.
 	defQ := "Which key exchange does the server choose when the client offers both post-quantum and classical groups?"
@@ -265,8 +278,8 @@ func Probe(ctx context.Context, target string, opts Options) *Result {
 }
 
 type prober struct {
-	host, addr string
-	opts       Options
+	host, addr, starttls string
+	opts                 Options
 }
 
 // run performs one handshake. The certificate is not verified during the
@@ -279,14 +292,13 @@ func (p prober) run(ctx context.Context, name, question string, cfg *tls.Config)
 	hs := Handshake{Name: name, Question: question, Offered: offered(cfg)}
 	ctx, cancel := context.WithTimeout(ctx, p.opts.Timeout)
 	defer cancel()
-	d := tls.Dialer{NetDialer: &net.Dialer{}, Config: cfg}
-	conn, err := d.DialContext(ctx, "tcp", p.addr)
+	conn, err := p.dial(ctx, cfg)
 	if err != nil {
 		hs.Outcome, hs.Error, hs.err = classifyErr(err), errText(err), err
 		return hs, nil
 	}
 	defer func() { _ = conn.Close() }()
-	st := conn.(*tls.Conn).ConnectionState()
+	st := conn.ConnectionState()
 	g := pqc.LookupGroup(st.CurveID)
 	hs.Outcome = Yes
 	hs.Version = versionNames[st.Version]
@@ -296,6 +308,27 @@ func (p prober) run(ctx context.Context, name, question string, cfg *tls.Config)
 	}
 	hs.HelloRetry = st.HelloRetryRequest
 	return hs, &st
+}
+
+// dial connects, runs the STARTTLS upgrade if the target needs one, and
+// completes the TLS handshake.
+func (p prober) dial(ctx context.Context, cfg *tls.Config) (*tls.Conn, error) {
+	raw, err := (&net.Dialer{}).DialContext(ctx, "tcp", p.addr)
+	if err != nil {
+		return nil, err
+	}
+	if p.starttls != "" {
+		if err := startTLS(ctx, raw, p.starttls); err != nil {
+			_ = raw.Close()
+			return nil, err
+		}
+	}
+	conn := tls.Client(raw, cfg)
+	if err := conn.HandshakeContext(ctx); err != nil {
+		_ = raw.Close()
+		return nil, err
+	}
+	return conn, nil
 }
 
 // offered lists what the client put in its ClientHello for this handshake.
@@ -325,6 +358,10 @@ func offered(cfg *tls.Config) []string {
 // classifyErr decides whether a failed handshake is a refusal by the server
 // (No) or a measurement failure (Unknown). Only clear refusals count as No.
 func classifyErr(err error) Tri {
+	var pe preambleError
+	if errors.As(err, &pe) {
+		return Unknown // the plaintext STARTTLS exchange failed: nothing about TLS was learned
+	}
 	var op *net.OpError
 	if errors.As(err, &op) && op.Op == "remote error" {
 		// crypto/tls reports a received alert (handshake_failure, protocol_version, ...) this way.
