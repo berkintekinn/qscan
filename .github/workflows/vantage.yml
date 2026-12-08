@@ -1,0 +1,35 @@
+# Rescans the sample target list from a GitHub-hosted runner, a second vantage
+# point next to the one examples/sample-report was produced from. CDNs can answer
+# differently per region, so the diff against that report shows what depends on
+# where you scan from. Manual only: it handshakes with third-party sites.
+name: Second vantage point
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: go build -o qscan ./cmd/qscan
+      - name: Scan from the runner
+        run: |
+          {
+            # GitHub-hosted runners are Azure VMs; the instance metadata service names the region.
+            echo "runner region: $(curl -s --max-time 3 -H Metadata:true 'http://169.254.169.254/metadata/instance/compute/location?api-version=2021-02-01&format=text' || echo unknown)"
+            ./qscan scan -i examples/targets.txt -o out -baseline examples/sample-report/report.json
+          } | tee scan.txt
+          { echo '```'; cat scan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: vantage-report
+          path: |
+            out/
+            scan.txt
