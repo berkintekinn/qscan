@@ -18,6 +18,10 @@ cryptography (PQC). It has two halves:
 These are the first two steps NIST asks organisations to take: find where
 vulnerable algorithms are used, then plan their replacement.
 
+![qscan demo](docs/demo.gif)
+
+<sub>Real output, rendered by [`docs/make_demo.py`](docs/make_demo.py).</sub>
+
 ![HTML report](docs/report.png)
 
 See [`examples/sample-report/report.html`](examples/sample-report/report.html)
@@ -103,6 +107,19 @@ qscan diff old/report.json new/report.json
 The input can be plain text (one target per line, `#` for comments), a CSV
 with a `domain`, `host` or `target` column, or a headerless `rank,domain`
 file such as a Tranco list.
+
+### Mail servers (STARTTLS)
+
+```sh
+qscan tls submission://smtp.example.com     # SMTP on 587, upgraded with STARTTLS
+qscan tls smtp://mx.example.com imap://mail.example.com pop3://mail.example.com
+qscan tls smtps://… imaps://… pop3s://…     # implicit TLS on 465, 993, 995
+```
+
+The scheme picks the default port and whether a plaintext STARTTLS exchange
+(RFC 3207, 3501, 2595) comes first. If that exchange fails, for example
+because the server does not offer STARTTLS, the result is "unknown", never a
+TLS refusal.
 
 ### Inventory a code repository
 
@@ -252,16 +269,34 @@ vantage point in Turkey. It is a snapshot, not a ranking.
   sending a TLS alert.
 - 13 sites still accept TLS 1.0 or 1.1.
 
+### A second vantage point
+
+The [`Second vantage point`](.github/workflows/vantage.yml) workflow rescans
+the same list from a GitHub-hosted runner (Azure West US 3) and diffs it
+against the report above ([`examples/vantage-us-west`](examples/vantage-us-west)).
+Two hosts differ:
+
+- **www.halkbank.com.tr** negotiates X25519MLKEM768 from Turkey but
+  secp256r1 from the US, with no PQ group at all. The certificate is the same,
+  so a different TLS terminator answers by region.
+- **www.tcmb.gov.tr** times out from the Turkish vantage point but answers
+  from the US (classical X25519).
+
+From the US the totals are 50 of 80 sites preferring PQ (mean 67.8, grade C).
+Per-host conclusions need a scan from where the users actually are.
+
 ## Limitations
 
-- **One vantage point.** CDNs and load balancers can answer differently by
-  region, by edge node or over time, so rescan before drawing conclusions
-  about a single host.
+- **Vantage points.** CDNs and load balancers answer differently by region,
+  by edge node and over time (see Halkbank above). The sample covers two
+  regions; rescan from where your users are before drawing conclusions about
+  a single host.
 - **Go's ClientHello.** Preference is measured with the key shares Go sends
   by default (X25519MLKEM768 and X25519). A server might choose differently
   for clients that offer other key shares.
-- **TLS over TCP only.** QUIC/HTTP/3, STARTTLS (SMTP, IMAP and others), SSH
-  and IPsec are not probed.
+- **TLS over TCP only.** HTTPS and mail (direct TLS and STARTTLS for SMTP,
+  IMAP and POP3) are probed. QUIC/HTTP/3, other STARTTLS protocols (XMPP,
+  LDAP, PostgreSQL), SSH and IPsec are not.
 - **Groups Go implements.** Only those PQ groups are tested: the three
   RFC 10024 hybrids and MLKEM1024. Obsolete pre-standard Kyber codepoints are
   not tested.
@@ -279,8 +314,12 @@ vantage point in Turkey. It is a snapshot, not a ranking.
   Algorithms selected at runtime (for example from configuration or through
   `crypto.Signer` interfaces) can be missed, and dead code can be reported.
   Rules cover common APIs, not every library.
-- **Dependency versions are not resolved.** Maven components lack a purl
-  because the groupId is not taken from the manifest line.
+- **Dependency versions.** A version is reported only when it is exact: a
+  pin in the manifest (go.mod, `==`, an exact npm version, Gradle coordinates,
+  pom.xml `<version>` with `${property}` resolved) or a lockfile next to the
+  manifest (package-lock.json, Cargo.lock, poetry.lock, uv.lock). Ranges
+  without a lockfile, versions inherited from a parent POM or BOM, and
+  transitive dependencies are left without a version.
 - **Encrypted keys.** For an encrypted PKCS#8 private key, the algorithm
   cannot be known without the password, so it is reported as `unknown`.
 
