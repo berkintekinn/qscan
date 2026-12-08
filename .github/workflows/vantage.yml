@@ -6,6 +6,15 @@ name: Second vantage point
 
 on:
   workflow_dispatch:
+    inputs:
+      targets:
+        description: Space-separated hosts to probe repeatedly instead of the full sample list.
+        required: false
+        default: ""
+      repeat:
+        description: How many times to probe each of those hosts (30 s apart).
+        required: false
+        default: "3"
 
 permissions:
   contents: read
@@ -19,7 +28,22 @@ jobs:
         with:
           go-version-file: go.mod
       - run: go build -o qscan ./cmd/qscan
+      - name: Probe selected hosts repeatedly
+        if: inputs.targets != ''
+        env:
+          TARGETS: ${{ inputs.targets }}
+          REPEAT: ${{ inputs.repeat }}
+        run: |
+          read -r -d "" -a hosts <<< "$TARGETS" || true
+          for i in $(seq 1 "$REPEAT"); do
+            for h in "${hosts[@]}"; do
+              echo "== run $i: $h resolves to $(getent ahostsv4 "$h" | awk '{print $1}' | sort -u | xargs)"
+              ./qscan tls "$h" | grep -E "key exchange|PQ supported|TLS version"
+            done
+            [ "$i" -lt "$REPEAT" ] && sleep 30
+          done | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Scan from the runner
+        if: inputs.targets == ''
         run: |
           {
             # GitHub-hosted runners are Azure VMs; the instance metadata service names the region.
@@ -28,6 +52,7 @@ jobs:
           } | tee scan.txt
           { echo '```'; cat scan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v6
+        if: inputs.targets == ''
         with:
           name: vantage-report
           path: |
